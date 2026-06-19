@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – ผักโขมไทยแช่เย็น</title>
+<style>
+  :root {
+    --green-dark: #1a5c2a;
+    --green-mid: #2e8b45;
+    --green-light: #4caf63;
+    --green-pale: #e8f5ea;
+    --green-border: #b2dfbb;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-800: #1f2937;
+    --white: #ffffff;
+    --shadow: 0 1px 3px rgba(0,0,0,.12);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Sarabun, sans-serif; background: var(--gray-100); color: var(--gray-800); font-size: 14px; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    color: white; padding: 16px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 100;
+  }
+  header .logo { font-size: 21px; font-weight: 700; }
+  header .logo span { opacity: .7; font-weight: 400; font-size: 13px; margin-left: 10px; }
+  header .meta { font-size: 12px; opacity: .85; text-align: right; line-height: 1.6; }
+
+  /* TABS */
+  .tab-bar { background: var(--white); border-bottom: 2px solid var(--green-border); padding: 0 28px; display: flex; }
+  .tab-btn { padding: 11px 20px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--gray-600); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .15s; }
+  .tab-btn:hover { color: var(--green-mid); }
+  .tab-btn.active { color: var(--green-dark); border-bottom-color: var(--green-dark); }
+
+  .main { padding: 20px 28px 40px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CARD */
+  .card { background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 18px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--green-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-title::before { content: ''; display: inline-block; width: 4px; height: 18px; background: var(--green-mid); border-radius: 2px; }
+
+  /* KPI */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 14px; margin-bottom: 18px; }
+  .kpi-card { background: var(--white); border-radius: 10px; padding: 16px 18px; box-shadow: var(--shadow); border-left: 4px solid var(--green-light); }
+  .kpi-card.blue  { border-left-color: var(--blue); }
+  .kpi-card.amber { border-left-color: var(--accent); }
+  .kpi-card.red   { border-left-color: var(--red); }
+  .kpi-label { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--green-dark); line-height: 1; }
+  .kpi-card.blue .kpi-value  { color: var(--blue); }
+  .kpi-card.amber .kpi-value { color: #b45309; }
+  .kpi-card.red .kpi-value   { color: var(--red); }
+  .kpi-sub { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:700px){ .summary-grid{ grid-template-columns:1fr; } }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag { background: var(--green-pale); border: 1px solid var(--green-border); color: var(--green-dark); border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  .tag.blue  { background: var(--blue-light); border-color: #93c5fd; color: var(--blue); }
+  .tag.amber { background: var(--accent-light); border-color: #fcd34d; color: #92400e; }
+
+  ul.clean-list { list-style: none; }
+  ul.clean-list li { padding: 7px 0; border-bottom: 1px solid var(--gray-100); display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+  ul.clean-list li:last-child { border-bottom: none; }
+  ul.clean-list li::before { content: '✓'; color: var(--green-mid); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* SUPPLY CHAIN */
+  .sc-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .sc-flow { display: flex; align-items: stretch; gap: 0; margin-top: 12px; min-width: 860px; }
+  .sc-node {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    background: var(--green-pale); border: 2px solid var(--green-border);
+    border-radius: 10px; padding: 10px 10px 10px; text-align: center;
+    min-width: 105px; flex: 1; position: relative;
+  }
+  .sc-node.input-node  { background: #fef3c7; border-color: #fcd34d; }
+  .sc-node.market-node { background: var(--blue-light); border-color: #93c5fd; }
+  .sc-node .sc-step  { width: 22px; height: 22px; border-radius: 50%; background: var(--green-mid); color: white; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; flex-shrink: 0; }
+  .sc-node.input-node  .sc-step { background: #f59e0b; }
+  .sc-node.market-node .sc-step { background: var(--blue); }
+  .sc-node .sc-icon  { font-size: 20px; margin-bottom: 4px; }
+  .sc-node .sc-stage { font-size: 10px; color: var(--gray-400); letter-spacing: .3px; text-transform: uppercase; }
+  .sc-node .sc-name  { font-size: 12px; font-weight: 700; color: var(--green-dark); margin-top: 2px; line-height: 1.3; }
+  .sc-node.input-node  .sc-name { color: #92400e; }
+  .sc-node.market-node .sc-name { color: var(--blue); }
+  .sc-node .sc-kpi   { font-size: 10px; color: var(--gray-600); margin-top: 5px; background: rgba(255,255,255,.7); border-radius: 4px; padding: 2px 6px; line-height: 1.4; }
+  .sc-arrow { display: flex; align-items: center; justify-content: center; color: var(--green-mid); font-size: 18px; padding: 0 2px; flex-shrink: 0; align-self: center; }
+  /* return arrow row */
+  .sc-return { display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 11px; gap: 4px; margin-top: 8px; }
+
+  /* GANTT */
+  .gantt-wrap { overflow-x: auto; }
+
+  /* STATUS SELECT */
+  .status-select { border: none; background: none; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 20px; padding: 3px 8px; }
+  .status-select.todo    { background: var(--gray-100); color: var(--gray-600); }
+  .status-select.ongoing { background: #fef3c7; color: #b45309; }
+  .status-select.done    { background: var(--green-pale); color: var(--green-dark); }
+  .status-select.overdue { background: var(--red-light); color: var(--red); }
+
+  /* EDITABLE TABLE shared */
+  .edit-table { width: 100%; border-collapse: collapse; }
+  .edit-table th { background: var(--green-pale); color: var(--green-dark); padding: 8px 10px; text-align: left; font-size: 12px; font-weight: 700; border-bottom: 2px solid var(--green-border); white-space: nowrap; }
+  .edit-table td { padding: 6px 8px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; font-size: 13px; }
+  .edit-table tr:hover td { background: var(--gray-50); }
+  .edit-table input[type=text],
+  .edit-table input[type=date],
+  .edit-table select,
+  .edit-table textarea {
+    border: 1px solid transparent; background: transparent;
+    font-size: 12px; font-family: inherit; color: var(--gray-800);
+    border-radius: 5px; padding: 3px 6px; width: 100%; transition: border .15s;
+    resize: none;
+  }
+  .edit-table input[type=text]:focus,
+  .edit-table input[type=date]:focus,
+  .edit-table select:focus,
+  .edit-table textarea:focus { border-color: var(--green-border); background: var(--white); outline: none; box-shadow: 0 0 0 2px rgba(46,139,69,.15); }
+  .edit-table input[type=text]:hover,
+  .edit-table input[type=date]:hover { border-color: var(--gray-200); background: var(--white); }
+
+  /* ACTION BTNS */
+  .btn { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 7px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .btn-green { background: var(--green-mid); color: white; }
+  .btn-green:hover { background: var(--green-dark); }
+  .btn-red   { background: var(--red-light); color: var(--red); }
+  .btn-red:hover { background: #fecaca; }
+  .btn-gray  { background: var(--gray-100); color: var(--gray-600); }
+  .btn-gray:hover { background: var(--gray-200); }
+  .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 5px; }
+
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 4px; }
+  .del-btn:hover { color: var(--red); background: var(--red-light); }
+
+  /* YIELD */
+  .yield-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .yield-row { display: flex; align-items: center; gap: 12px; }
+  .yield-label { width: 180px; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .yield-bar-bg { flex: 1; background: var(--gray-100); border-radius: 6px; overflow: hidden; height: 26px; }
+  .yield-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 700; color: white; }
+  .yield-bar-fill.frozen-cn  { background: #6b7280; }
+  .yield-bar-fill.frozen-th  { background: #60a5fa; }
+  .yield-bar-fill.chilled-th { background: var(--green-mid); }
+
+  /* MODAL */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:500; align-items:center; justify-content:center; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--white); border-radius:12px; padding:24px 26px; width:520px; max-width:96vw; box-shadow:var(--shadow-md); }
+  .modal h3 { font-size:16px; font-weight:700; color:var(--green-dark); margin-bottom:16px; }
+  .modal label { display:block; font-size:12px; font-weight:600; color:var(--gray-600); margin-bottom:4px; margin-top:10px; }
+  .modal input, .modal select, .modal textarea {
+    width:100%; border:1px solid var(--gray-200); border-radius:6px;
+    padding:7px 10px; font-size:13px; font-family:inherit;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color:var(--green-border); outline:none; box-shadow:0 0 0 2px rgba(46,139,69,.15); }
+  .modal-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+
+  .footer { text-align:center; color:var(--gray-400); font-size:11px; padding:16px 0; }
+
+  /* GANTT EDIT POPUP */
+  .gedit {
+    display:none; position:fixed; z-index:600;
+    background:var(--white); border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+    padding:16px 18px; width:280px;
+    border-top:3px solid var(--green-mid);
+  }
+  .gedit h4 { font-size:13px; font-weight:700; color:var(--green-dark); margin-bottom:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gedit label { display:block; font-size:11px; font-weight:600; color:var(--gray-400); margin-bottom:3px; margin-top:9px; }
+  .gedit input[type=date], .gedit select {
+    width:100%; border:1px solid var(--gray-200); border-radius:6px;
+    padding:6px 8px; font-size:12px; font-family:inherit; transition:border .15s;
+  }
+  .gedit input[type=date]:focus, .gedit select:focus { border-color:var(--green-border); outline:none; }
+  .gedit-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+  .gedit-close { position:absolute; top:10px; right:12px; background:none; border:none; cursor:pointer; color:var(--gray-400); font-size:16px; line-height:1; }
+  .gedit-close:hover { color:var(--gray-800); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="logo">🥬 ผักโขมไทยแช่เย็น <span>Project Dashboard</span></div>
+    <div style="font-size:12px;opacity:.75;margin-top:3px;">โครงการพัฒนาและทดแทนผักโขมแช่แข็งด้วยผักโขมไทยแช่เย็น</div>
+  </div>
+  <div class="meta">
+    <div id="clock" style="font-size:15px;font-weight:700;"></div>
+    <div id="datestr"></div>
+  </div>
+</header>
+
+<!-- SAVE BAR -->
+<div id="save-bar" style="background:#1a5c2a;color:white;padding:6px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;">
+  <span style="opacity:.8;">💾 ข้อมูลจะถูกบันทึกอัตโนมัติในเบราว์เซอร์นี้</span>
+  <div style="flex:1;"></div>
+  <span id="save-status" style="font-size:11px;opacity:.7;font-style:italic;"></span>
+  <button onclick="manualSave()" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:white;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;font-weight:600;">💾 บันทึกทันที</button>
+  <button onclick="exportJSON()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;">⬇️ Export JSON</button>
+  <label style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;">
+    📂 Import JSON<input type="file" accept=".json" onchange="importJSON(this)" style="display:none;">
+  </label>
+  <label style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;" title="นำเข้า Task จากไฟล์ CSV (คอลัมน์: No,กิจกรรม,รายละเอียด,Stakeholder,วันเริ่ม,วันสิ้นสุด,สถานะ,หมายเหตุ)">
+    📥 Import CSV<input type="file" accept=".csv" onchange="importCSV(this)" style="display:none;">
+  </label>
+  <button onclick="resetToDefaults()" style="background:rgba(220,38,38,.4);border:1px solid rgba(220,38,38,.6);color:white;border-radius:5px;padding:4px 12px;cursor:pointer;font-size:12px;" title="ล้างข้อมูลที่บันทึกไว้ทั้งหมดและโหลดข้อมูลเริ่มต้น">🗑 รีเซ็ต</button>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:#1a5c2a;color:white;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;">✓ บันทึกแล้ว</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📊 Overview</button>
+  <button class="tab-btn" onclick="switchTab('gantt',this)">📅 Gantt Chart</button>
+  <button class="tab-btn" onclick="switchTab('tasks',this)">✅ Task Board</button>
+  <button class="tab-btn" onclick="switchTab('team',this)">👥 ทีมงาน</button>
+  <button class="tab-btn" onclick="switchTab('kpi',this)">📈 KPI & ผล</button>
+  <button class="tab-btn" onclick="switchTab('cost',this)">💰 ต้นทุน & TOC</button>
+  <button class="tab-btn" onclick="switchTab('process',this)">📋 สรุปการผลิต</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══ OVERVIEW ═══ -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Tasks ทั้งหมด</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-sub">กิจกรรมในโปรเจค</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">กำลังดำเนินการ</div>
+        <div class="kpi-value" id="kpi-ongoing">—</div>
+        <div class="kpi-sub">In Progress</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">เสร็จแล้ว</div>
+        <div class="kpi-value" id="kpi-done">—</div>
+        <div class="kpi-sub">Completed</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Target Yield</div>
+        <div class="kpi-value">89%</div>
+        <div class="kpi-sub">ผักโขมไทยแช่เย็น</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Current Yield</div>
+        <div class="kpi-value">50%</div>
+        <div class="kpi-sub">ผักโขมแช่แข็ง (ปัจจุบัน)</div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-title">Executive Summary</div>
+        <p style="color:var(--gray-600);line-height:1.7;margin-bottom:10px;">
+          <strong>Goal:</strong> ทดแทนผักโขมแช่แข็งด้วยผักโขมไทยแช่เย็น เพื่อลดน้ำเสีย ลดเวลาเตรียมวัตถุดิบ และเพิ่ม Yield
+        </p>
+        <p style="color:var(--gray-600);line-height:1.7;margin-bottom:10px;">
+          <strong style="color:var(--red)">Constraint:</strong> การสูญเสีย Yield และน้ำเสียจากกระบวนการทดละลายผักโขมแช่แข็ง
+        </p>
+        <div class="card-title" style="margin-top:10px">Expected Results</div>
+        <ul class="clean-list">
+          <li>Yield เพิ่มจาก 50% → 85–90%</li>
+          <li>ลดขั้นตอนทดละลาย: ลดน้ำเสียในโรงงาน VSC</li>
+          <li>ลดต้นทุนรวมของวัตถุดิบ</li>
+          <li>เพิ่มความเร็วของ Supply Chain Flow</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ความคืบหน้าโปรเจค</div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:600;">Overall Progress</span>
+            <span id="prog-pct" style="font-size:12px;font-weight:700;color:var(--green-dark)">0%</span>
+          </div>
+          <div style="background:var(--gray-100);border-radius:6px;height:12px;overflow:hidden;">
+            <div id="prog-bar" style="height:100%;background:var(--green-mid);border-radius:6px;width:0%;transition:width .5s;"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+          <div style="background:var(--gray-100);border-radius:8px;padding:10px 6px;">
+            <div style="font-size:20px;font-weight:800;color:var(--gray-600)" id="cnt-todo">—</div>
+            <div style="font-size:11px;color:var(--gray-400)">To Do</div>
+          </div>
+          <div style="background:#fef3c7;border-radius:8px;padding:10px 6px;">
+            <div style="font-size:20px;font-weight:800;color:#b45309" id="cnt-ing">—</div>
+            <div style="font-size:11px;color:#b45309">In Progress</div>
+          </div>
+          <div style="background:var(--green-pale);border-radius:8px;padding:10px 6px;">
+            <div style="font-size:20px;font-weight:800;color:var(--green-dark)" id="cnt-done">—</div>
+            <div style="font-size:11px;color:var(--green-dark)">Done</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:8px;">Milestones สำคัญ</div>
+          <div id="milestone-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Supply Chain Flow — ผักโขมไทยแช่เย็น</div>
+      <div class="sc-wrap">
+        <div class="sc-flow">
+
+          <!-- 1 ปัจจัยการผลิต -->
+          <div class="sc-node input-node">
+            <div class="sc-step">1</div>
+            <div class="sc-icon">🌱</div>
+            <div class="sc-stage">ปัจจัยการผลิต</div>
+            <div class="sc-name">เมล็ดพันธุ์<br>TA024</div>
+            <div class="sc-kpi">บจก.เพื่อเกษตร<br>ความเพียงพอ</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 2 เกษตรกร -->
+          <div class="sc-node">
+            <div class="sc-step">2</div>
+            <div class="sc-icon">🧑‍🌾</div>
+            <div class="sc-stage">เกษตรกร (Source)</div>
+            <div class="sc-name">SFT<br>King Farm</div>
+            <div class="sc-kpi">ปลูก & เก็บเกี่ยว<br>คุณภาพ · ปริมาณ</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 3 OEM Processing -->
+          <div class="sc-node">
+            <div class="sc-step">3</div>
+            <div class="sc-icon">🏭</div>
+            <div class="sc-stage">Processing (OEM)</div>
+            <div class="sc-name">จงศิริฟู้ด<br>ใจฟู้ดส์</div>
+            <div class="sc-kpi">แปรรูปแช่เย็น<br>Yield · Shelf Life</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 4 Cold Chain -->
+          <div class="sc-node">
+            <div class="sc-step">4</div>
+            <div class="sc-icon">🚛</div>
+            <div class="sc-stage">Logistics</div>
+            <div class="sc-name">Cold Chain<br>Transport</div>
+            <div class="sc-kpi">อุณหภูมิ ≤ 4°C<br>Lead Time</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 5 VSC Warehouse -->
+          <div class="sc-node">
+            <div class="sc-step">5</div>
+            <div class="sc-icon">🏪</div>
+            <div class="sc-stage">Receiving</div>
+            <div class="sc-name">VSC<br>Warehouse</div>
+            <div class="sc-kpi">รับ RM เข้าเก็บ<br>Inventory Accuracy</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 6 VSC Production -->
+          <div class="sc-node">
+            <div class="sc-step">6</div>
+            <div class="sc-icon">⚙️</div>
+            <div class="sc-stage">Production</div>
+            <div class="sc-name">VSC<br>Production</div>
+            <div class="sc-kpi">ผลิตสินค้า<br>Yield · Productivity</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 7 QA/QC -->
+          <div class="sc-node">
+            <div class="sc-step">7</div>
+            <div class="sc-icon">🔬</div>
+            <div class="sc-stage">Quality</div>
+            <div class="sc-name">QA / QC</div>
+            <div class="sc-kpi">ตรวจสอบสินค้า<br>Spec Compliance</div>
+          </div>
+          <div class="sc-arrow">→</div>
+
+          <!-- 8 Market -->
+          <div class="sc-node market-node">
+            <div class="sc-step">8</div>
+            <div class="sc-icon">🛒</div>
+            <div class="sc-stage">Market</div>
+            <div class="sc-name">7-Eleven<br>(BU7-11)</div>
+            <div class="sc-kpi">เริ่มขาย พ.ย. 69<br>Service Level</div>
+          </div>
+
+        </div>
+
+        <!-- Supporting teams row -->
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+          <div style="background:var(--accent-light);border:1px solid #fcd34d;border-radius:8px;padding:8px 14px;font-size:12px;">
+            <span style="font-weight:700;color:#92400e;">📋 CIPs / Product Dev</span>
+            <span style="color:var(--gray-600);margin-left:8px;">ทดสอบคุณภาพ & ยืนยันสูตร</span>
+          </div>
+          <div style="background:var(--accent-light);border:1px solid #fcd34d;border-radius:8px;padding:8px 14px;font-size:12px;">
+            <span style="font-weight:700;color:#92400e;">📦 Supply Chain Team (TA, HH)</span>
+            <span style="color:var(--gray-600);margin-left:8px;">วางแผน Flow & บริหาร Cost</span>
+          </div>
+          <div style="background:var(--blue-light);border:1px solid #93c5fd;border-radius:8px;padding:8px 14px;font-size:12px;">
+            <span style="font-weight:700;color:var(--blue);">💰 Finance</span>
+            <span style="color:var(--gray-600);margin-left:8px;">วิเคราะห์ ROI · Cost Saving</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GANTT ═══ -->
+  <div id="tab-gantt" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Gantt Chart – Timeline โปรเจค</div>
+      <p style="font-size:12px;color:var(--gray-400);margin-bottom:14px;">เส้นแดง = วันนี้ &nbsp;|&nbsp; <strong style="color:var(--green-mid)">คลิกที่ bar</strong> เพื่อแก้ไขวันที่และสถานะโดยตรง &nbsp;|&nbsp; sync อัตโนมัติกับ Task Board</p>
+      <div class="gantt-wrap">
+        <canvas id="ganttCanvas" style="width:100%;cursor:pointer;"></canvas>
+      </div>
+    </div>
+    <div id="ganttTooltip" style="display:none;position:fixed;background:var(--gray-800);color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:999;max-width:280px;pointer-events:none;line-height:1.7;"></div>
+  </div>
+
+  <!-- GANTT EDIT POPUP -->
+  <div class="gedit" id="ganttEditPopup">
+    <button class="gedit-close" onclick="closeGanttEdit()">✕</button>
+    <h4 id="gedit-title">—</h4>
+    <label>วันเริ่มต้น</label>
+    <input type="date" id="gedit-start">
+    <label>วันสิ้นสุด</label>
+    <input type="date" id="gedit-end">
+    <label>สถานะ</label>
+    <select id="gedit-status">
+      <option value="todo">To Do</option>
+      <option value="ongoing">In Progress</option>
+      <option value="done">Done</option>
+      <option value="overdue">Overdue</option>
+    </select>
+    <div class="gedit-actions">
+      <button class="btn btn-gray btn-sm" onclick="closeGanttEdit()">ยกเลิก</button>
+      <button class="btn btn-green btn-sm" onclick="applyGanttEdit()">✓ บันทึก</button>
+    </div>
+  </div>
+
+  <!-- ═══ TASK BOARD ═══ -->
+  <div id="tab-tasks" class="tab-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div style="font-size:13px;font-weight:700;color:var(--green-dark);">Task List — แก้ไขได้โดยตรง</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="filterStatus" onchange="renderTasks()" style="border:1px solid var(--gray-200);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;">
+          <option value="all">ทั้งหมด</option>
+          <option value="todo">To Do</option>
+          <option value="ongoing">In Progress</option>
+          <option value="done">Done</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <button class="btn btn-green" onclick="openAddTask()">＋ เพิ่ม Task</button>
+        <button class="btn btn-gray" onclick="exportTasks()">⬇ Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table class="edit-table" id="task-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">#</th>
+              <th style="min-width:130px;">กิจกรรม</th>
+              <th style="min-width:180px;">รายละเอียด</th>
+              <th style="min-width:130px;">Stakeholder</th>
+              <th style="width:110px;">วันเริ่ม</th>
+              <th style="width:110px;">วันสิ้นสุด</th>
+              <th style="width:120px;">สถานะ</th>
+              <th style="min-width:120px;">หมายเหตุ</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody id="task-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TEAM ═══ -->
+  <div id="tab-team" class="tab-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div style="font-size:13px;font-weight:700;color:var(--green-dark);">ผู้มีส่วนได้ส่วนเสีย — แก้ไขได้โดยตรง</div>
+      <button class="btn btn-green" onclick="addStakeholder()">＋ เพิ่ม Stakeholder</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table class="edit-table">
+          <thead>
+            <tr>
+              <th style="min-width:130px;">Supply Chain Stage</th>
+              <th style="min-width:140px;">Stakeholder</th>
+              <th style="min-width:200px;">บทบาท</th>
+              <th style="min-width:200px;">KPI ที่เกี่ยวข้อง</th>
+              <th style="width:36px;"></th>
+            </tr>
+          </thead>
+          <tbody id="sh-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ KPI ═══ -->
+  <div id="tab-kpi" class="tab-panel">
+    <div class="card">
+      <div class="card-title">เปรียบเทียบ Yield หลังสลัดน้ำ</div>
+      <div class="yield-bars">
+        <div class="yield-row">
+          <div class="yield-label">ผักโขมจีนแช่แข็ง</div>
+          <div class="yield-bar-bg"><div class="yield-bar-fill frozen-cn" style="width:50%">50%</div></div>
+        </div>
+        <div class="yield-row">
+          <div class="yield-label">ผักโขมไทยแช่แข็ง</div>
+          <div class="yield-bar-bg"><div class="yield-bar-fill frozen-th" style="width:61%">59–62%</div></div>
+        </div>
+        <div class="yield-row">
+          <div class="yield-label">ผักโขมไทยแช่เย็น 🎯</div>
+          <div class="yield-bar-bg"><div class="yield-bar-fill chilled-th" style="width:89%">89%</div></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:12px;">เป้าหมาย Yield เพิ่มจาก 50% → 85–90% (+39pp)</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">KPI เป้าหมายรายทีม</div>
+      <table class="edit-table">
+        <thead><tr><th>ทีม / Stakeholder</th><th>KPI</th><th>เป้าหมาย</th></tr></thead>
+        <tbody>
+          <tr><td>OEM Processor</td><td>Yield</td><td>≥ 85%</td></tr>
+          <tr><td>OEM Processor</td><td>Shelf Life</td><td>ตามสเปคที่กำหนด</td></tr>
+          <tr><td>OEM Processor</td><td>Food Safety</td><td>ผ่าน QA Audit</td></tr>
+          <tr><td>VSC Production</td><td>Yield Improvement</td><td>50% → 89%</td></tr>
+          <tr><td>VSC Production</td><td>น้ำเสีย</td><td>ลดลง (ไม่ต้องทดละลาย)</td></tr>
+          <tr><td>Supply Chain</td><td>Service Level</td><td>≥ 95%</td></tr>
+          <tr><td>Supply Chain</td><td>Lead Time</td><td>ลดลง</td></tr>
+          <tr><td>Finance</td><td>Cost Saving</td><td>ลดต้นทุนรวม RM</td></tr>
+          <tr><td>Finance</td><td>ROI</td><td>Positive ภายใน Month 11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- ═══ COST & TOC ═══ -->
+  <div id="tab-cost" class="tab-panel">
+
+    <!-- KPI Strip -->
+    <div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(155px,1fr))">
+      <div class="kpi-card">
+        <div class="kpi-label">Net Sales / ถ้วย</div>
+        <div class="kpi-value" id="c-netsales" style="font-size:22px">—</div>
+        <div class="kpi-sub">บาท (ไม่รวม VAT หักส่วนลด)</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">ต้นทุนรวม / ถ้วย</div>
+        <div class="kpi-value" id="c-totalcost" style="font-size:22px">—</div>
+        <div class="kpi-sub">RM + PK + Production</div>
+      </div>
+      <div class="kpi-card" id="c-gp-card" style="border-left-color:var(--green-mid)">
+        <div class="kpi-label">GP%</div>
+        <div class="kpi-value" id="c-gp-pct" style="font-size:22px">—</div>
+        <div class="kpi-sub" id="c-gp-sub">กำไรขั้นต้น</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Throughput T (TOC)</div>
+        <div class="kpi-value" id="c-throughput" style="font-size:22px">—</div>
+        <div class="kpi-sub">Net Sales − RM</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Profit (TOC)</div>
+        <div class="kpi-value" id="c-netprofit" style="font-size:22px">—</div>
+        <div class="kpi-sub">T − OE / ถ้วย</div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <!-- Price Structure -->
+      <div class="card">
+        <div class="card-title">Price Structure</div>
+        <table class="edit-table">
+          <tbody>
+            <tr><td>ราคาขายปลีก (รวม VAT)</td>
+                <td><input type="number" id="cp-sell" value="37" step="0.5" min="0" onchange="recalcCost()" style="width:75px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"> บาท</td></tr>
+            <tr><td>GP ห้าง (%)</td>
+                <td><input type="number" id="cp-shopgp" value="36.68" step="0.01" min="0" max="100" onchange="recalcCost()" style="width:75px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"> %</td></tr>
+            <tr><td>Monthly Rebates (%)</td>
+                <td><input type="number" id="cp-rebate" value="0" step="0.1" min="0" onchange="recalcCost()" style="width:75px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"> %</td></tr>
+            <tr><td>Damage Allowance (%)</td>
+                <td><input type="number" id="cp-damage" value="0" step="0.1" min="0" onchange="recalcCost()" style="width:75px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"> %</td></tr>
+            <tr><td>CDC / Year-end Rebates (%)</td>
+                <td><input type="number" id="cp-cdc" value="0" step="0.1" min="0" onchange="recalcCost()" style="width:75px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"> %</td></tr>
+            <tr style="border-top:2px solid var(--green-border)">
+                <td style="font-weight:700;color:var(--green-dark)">Net Sales Price</td>
+                <td id="cp-netsales-val" style="font-weight:700;color:var(--green-dark)">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cost Summary + KPI -->
+      <div class="card">
+        <div class="card-title">Cost Summary & KPI</div>
+        <div id="cost-summary-body"></div>
+        <div id="kpi-box" style="margin-top:12px;border-radius:8px;padding:12px 16px;text-align:center;font-size:15px;font-weight:800;"></div>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:6px;text-align:center;">
+          ✓ GP &gt; 33% &nbsp;|&nbsp; O 30–33% &nbsp;|&nbsp; ✗ GP &lt; 30%
+        </div>
+      </div>
+    </div>
+
+    <!-- Ingredient Table -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="card-title" style="margin:0">ส่วนผสม (วัตถุดิบ) — แก้ไขราคาและ Yield ได้โดยตรง</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:600;">เผื่อ Loss</span>
+          <input type="number" id="cp-loss" value="3" step="0.5" min="0" max="30" onchange="recalcCost()"
+                 style="width:55px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;font-size:12px;"> %
+          <button class="btn btn-green btn-sm" onclick="addIngredient()">＋ เพิ่มส่วนผสม</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="edit-table" style="min-width:820px;">
+          <thead>
+            <tr>
+              <th style="width:28px"></th>
+              <th style="min-width:95px;">Component</th>
+              <th style="min-width:170px;">ส่วนผสม</th>
+              <th style="width:115px;">ราคา (บ/กก.) ✏️</th>
+              <th style="width:100px;">g ในสูตร ✏️</th>
+              <th style="width:90px;">Yield % ✏️</th>
+              <th style="width:100px;">ซื้อจริง (g)</th>
+              <th style="width:115px;">ต้นทุน/ถ้วย (บ)</th>
+              <th style="width:30px;"></th>
+            </tr>
+          </thead>
+          <tbody id="ing-tbody"></tbody>
+          <tfoot>
+            <tr style="background:var(--green-pale)">
+              <td colspan="7" style="font-weight:700;padding:8px 10px;font-size:13px;">รวม RM (ก่อน loss buffer)</td>
+              <td id="ing-rm-sub" style="font-weight:700;padding:8px 10px;"></td>
+              <td></td>
+            </tr>
+            <tr style="background:#e8f5ea;">
+              <td colspan="7" style="font-weight:700;padding:8px 10px;font-size:13px;">รวม RM + เผื่อ Loss <span id="ing-loss-note" style="font-weight:400;font-size:11px;color:var(--gray-400)"></span></td>
+              <td id="ing-rm-total" style="font-weight:800;padding:8px 10px;color:var(--green-dark);"></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- PK + Production -->
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-title">บรรจุภัณฑ์ (PK)</div>
+        <table class="edit-table">
+          <thead><tr><th>รายการ</th><th style="width:130px;">บาท/ถ้วย ✏️</th></tr></thead>
+          <tbody id="pk-tbody"></tbody>
+          <tfoot><tr style="background:var(--green-pale)">
+            <td style="font-weight:700;">รวม PK</td>
+            <td id="pk-total" style="font-weight:700;"></td>
+          </tr></tfoot>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">ค่าใช้จ่ายในการผลิต</div>
+        <table class="edit-table">
+          <thead><tr><th>รายการ</th><th style="width:130px;">บาท/ถ้วย ✏️</th></tr></thead>
+          <tbody id="prod-tbody"></tbody>
+          <tfoot><tr style="background:var(--green-pale)">
+            <td style="font-weight:700;">รวม Production</td>
+            <td id="prod-total" style="font-weight:700;"></td>
+          </tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOC Analysis -->
+    <div class="card">
+      <div class="card-title">Theory of Constraints (TOC) — ผักโขมอบชีส</div>
+      <div class="summary-grid" style="margin-bottom:16px;">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:10px;">📊 TOC Financial Metrics (per cup)</div>
+          <div id="toc-metrics"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:10px;">🎯 5 Focusing Steps</div>
+          <div id="toc-5steps"></div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:8px;">📍 Constraint Yield Analysis — ขั้นตอนสลัดน้ำผักโขม</div>
+      <div id="toc-yield-chart"></div>
+    </div>
+
+    <!-- Scenario Comparison -->
+    <div class="card">
+      <div class="card-title">Scenario — เปรียบเทียบผักโขมแช่แข็ง vs ผักโขมไทยแช่เย็น</div>
+      <!-- 2-column grouped controls -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+
+        <!-- Thai chilled group -->
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:12px 16px;">
+          <div style="font-size:11px;font-weight:700;color:#166534;margin-bottom:10px;letter-spacing:.5px;">🇹🇭 ผักโขมไทยแช่เย็น</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;color:#166534;">สัดส่วน</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="sc-ratio-th" value="10" step="5" min="0" max="100"
+                       oninput="syncRatioCN(this.value)"
+                       style="width:60px;border:1.5px solid #86efac;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;text-align:right;background:white;">
+                <span style="font-size:12px;font-weight:700;color:#166534;">%</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;color:#166534;">ราคา (บ/กก.)</span>
+              <input type="number" id="sc-price" value="60" step="1" min="0" max="500"
+                     onchange="renderScenario()"
+                     style="width:72px;border:1.5px solid #86efac;border-radius:6px;padding:4px 8px;font-size:13px;text-align:right;background:white;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Chinese frozen group -->
+        <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 16px;">
+          <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:10px;letter-spacing:.5px;">🇨🇳 ผักโขมสับจีน (แช่แข็ง)</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;color:#1d4ed8;">สัดส่วน</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="sc-ratio-cn" value="90" step="5" min="0" max="100"
+                       oninput="syncRatioTH(this.value)"
+                       style="width:60px;border:1.5px solid #93c5fd;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;text-align:right;background:white;">
+                <span style="font-size:12px;font-weight:700;color:#1d4ed8;">%</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:12px;color:#1d4ed8;">ราคา (บ/กก.)</span>
+              <input type="number" id="sc-price-cn" value="41" step="1" min="0" max="300"
+                     onchange="renderScenario()"
+                     style="width:72px;border:1.5px solid #93c5fd;border-radius:6px;padding:4px 8px;font-size:13px;text-align:right;background:white;">
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div style="font-size:11px;color:var(--gray-400);margin-bottom:12px;text-align:center;">
+        รวม: <strong id="sc-ratio-sum">100</strong>% &nbsp;|&nbsp; Yield จีน 45% &nbsp;|&nbsp; Yield ไทยแช่เย็น 89%
+      </div>
+      <div id="scenario-body"></div>
+    </div>
+
+  </div><!-- /tab-cost -->
+
+
+  <!-- ═══ PROCESS SUMMARY ═══ -->
+  <div id="tab-process" class="tab-panel">
+
+    <!-- KPI Strip -->
+    <div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="kpi-card">
+        <div class="kpi-label">ถ้วยที่ผลิตได้</div>
+        <div class="kpi-value" id="pr-cups" style="font-size:26px;color:var(--green-dark)">—</div>
+        <div class="kpi-sub">ถ้วย / กะ</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">ผักโขมที่ใช้จริง</div>
+        <div class="kpi-value" id="pr-spinach-used" style="font-size:22px">—</div>
+        <div class="kpi-sub">กก. (หลัง yield)</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">เวลาผลิตสุทธิ</div>
+        <div class="kpi-value" id="pr-net-time" style="font-size:22px">—</div>
+        <div class="kpi-sub">ชั่วโมง</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bottleneck</div>
+        <div class="kpi-value" id="pr-bottleneck" style="font-size:14px;line-height:1.3">—</div>
+        <div class="kpi-sub">ขั้นตอนจำกัด</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Throughput (TOC)</div>
+        <div class="kpi-value" id="pr-toc-t" style="font-size:22px">—</div>
+        <div class="kpi-sub">บาท / กะ</div>
+      </div>
+    </div>
+
+    <!-- Parameters -->
+    <div class="summary-grid">
+      <div class="card">
+        <div class="card-title">⚙️ พารามิเตอร์การผลิต</div>
+        <table class="edit-table">
+          <tbody>
+            <tr><td>ผักโขมดิบที่รับมา (กก.)</td>
+                <td><input type="number" id="pp-raw" value="100" min="1" step="5" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+            <tr><td>เวลาทำการ (ชั่วโมง/กะ)</td>
+                <td><input type="number" id="pp-shift" value="8" min="1" max="16" step="0.5" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+            <tr><td>จำนวนไลน์บรรจุ</td>
+                <td><input type="number" id="pp-lines" value="1" min="1" max="5" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+            <tr><td>ความเร็วบรรจุ (ถ้วย/ชม./ไลน์)</td>
+                <td><input type="number" id="pp-packspeed" value="240" min="60" max="600" step="10" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+            <tr><td>ขนาด Batch Blanching (กก.)</td>
+                <td><input type="number" id="pp-batchkg" value="10" min="1" max="50" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+            <tr><td>น้ำหนักสุทธิ/ถ้วย (กรัม)</td>
+                <td><input type="number" id="pp-cupwt" value="100" min="30" max="300" step="5" onchange="recalcProcess()"
+                    style="width:80px;border:1px solid var(--gray-200);border-radius:5px;padding:4px 8px;"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌿 Yield แต่ละขั้นตอน</div>
+        <table class="edit-table">
+          <thead><tr><th>ขั้นตอน</th><th style="width:110px;">Yield % ✏️</th></tr></thead>
+          <tbody>
+            <tr><td>ตัดก้าน / เด็ดใบ (Trimming)</td>
+                <td><input type="number" id="py-trim" value="85" min="50" max="100" step="0.5" onchange="recalcProcess()"
+                    style="width:70px;border:1px solid var(--gray-200);border-radius:5px;padding:3px 6px;"> %</td></tr>
+            <tr><td>ล้าง 3 ขั้น (Washing)</td>
+                <td><input type="number" id="py-wash" value="97" min="80" max="100" step="0.5" onchange="recalcProcess()"
+                    style="width:70px;border:1px solid var(--gray-200);border-radius:5px;padding:3px 6px;"> %</td></tr>
+            <tr><td>ลวก + บีบน้ำ (Blanching)</td>
+                <td><input type="number" id="py-blanch" value="89" min="40" max="100" step="0.5" onchange="recalcProcess()"
+                    style="width:70px;border:1px solid var(--gray-200);border-radius:5px;padding:3px 6px;"> %</td></tr>
+            <tr><td>คลุกซอส + บรรจุ (Mixing/Pack)</td>
+                <td><input type="number" id="py-pack" value="99" min="90" max="100" step="0.5" onchange="recalcProcess()"
+                    style="width:70px;border:1px solid var(--gray-200);border-radius:5px;padding:3px 6px;"> %</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;padding:8px 12px;background:var(--green-pale);border-radius:6px;font-size:12px;">
+          Overall Yield: <strong id="py-overall">—</strong>%
+          &nbsp;|&nbsp; ผักโขมผัด/ถ้วย: <strong id="py-g-per-cup">64</strong>g
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase Timing Table -->
+    <div class="card">
+      <div class="card-title">⏱️ เวลาแต่ละ Phase (ต่อกะ)</div>
+      <div style="overflow-x:auto;">
+        <table class="edit-table" style="min-width:680px;">
+          <thead>
+            <tr>
+              <th style="width:30px;">#</th>
+              <th>Phase</th>
+              <th>กิจกรรมหลัก</th>
+              <th style="width:110px;">เวลา (นาที)</th>
+              <th style="width:90px;">CCP/CP</th>
+              <th style="width:90px;">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="phase-tbody"></tbody>
+          <tfoot>
+            <tr style="background:var(--green-pale);">
+              <td colspan="3" style="padding:8px 10px;font-weight:700;">รวมเวลาทั้งหมด</td>
+              <td id="phase-total-min" style="padding:8px 10px;font-weight:700;"></td>
+              <td colspan="2" id="phase-total-note" style="padding:8px 10px;font-size:11px;color:var(--gray-400);"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Visual Timeline (Gantt-style per phase) -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div class="card-title" style="margin:0;">📊 Flow Chart กะการผลิต</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:11px;color:var(--gray-400);">ลาก ↕ เพื่อเรียงลำดับ | คลิก ✏️ เพื่อแก้ไข</span>
+          <button class="btn btn-green btn-sm" onclick="addPhaseNode()">＋ เพิ่มขั้นตอน</button>
+        </div>
+      </div>
+      <!-- Timeline bar -->
+      <div id="process-timeline-bar" style="margin-bottom:16px;"></div>
+      <!-- Flowchart (2-col: main left, parallel right) -->
+      <div style="display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:start;">
+        <div id="process-gantt"></div>
+        <div id="process-parallel-col">
+          <div style="font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:6px;padding:6px 10px;margin-bottom:8px;text-align:center;">⚡ ขั้นตอนคู่ขนาน</div>
+          <div id="process-parallel-nodes"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TPCM Analysis -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div class="card-title" style="margin:0;">⚡ TPCM Analysis — Throughput Per Constraint Minute (TOC)</div>
+        <!-- Demand control bar -->
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:8px 14px;">
+          <span style="font-size:12px;font-weight:700;color:#166534;">📊 Demand ที่ต้องการ</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="number" id="tpcm-demand-input" min="1" step="10"
+                   oninput="tpcmDemandOverride=parseFloat(this.value)||null;rerenderTPCM()"
+                   placeholder="auto"
+                   style="width:80px;border:1.5px solid #86efac;border-radius:6px;padding:5px 8px;font-size:13px;font-weight:700;text-align:right;">
+            <span style="font-size:12px;color:#166534;font-weight:600;">ถ้วย/ชม.</span>
+          </div>
+          <button onclick="tpcmDemandOverride=null;document.getElementById('tpcm-demand-input').value='';rerenderTPCM()"
+                  style="background:#16a34a;color:white;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;font-weight:600;">
+            ↺ Auto
+          </button>
+          <span id="tpcm-demand-auto-lbl" style="font-size:11px;color:#6b7280;"></span>
+        </div>
+      </div>
+      <div class="summary-grid" style="margin-bottom:14px;">
+        <div style="background:#1a5c2a;color:white;border-radius:10px;padding:16px 20px;">
+          <div style="font-size:11px;opacity:.8;margin-bottom:4px;">🎯 Constraint (ข้อจำกัด)</div>
+          <div id="tpcm-constraint" style="font-size:16px;font-weight:700;line-height:1.3;">—</div>
+          <div id="tpcm-constraint-util" style="font-size:11px;opacity:.8;margin-top:4px;"></div>
+        </div>
+        <div style="background:#1d4ed8;color:white;border-radius:10px;padding:16px 20px;">
+          <div style="font-size:11px;opacity:.8;margin-bottom:4px;">💎 TPCM</div>
+          <div id="tpcm-value" style="font-size:24px;font-weight:800;">—</div>
+          <div style="font-size:11px;opacity:.8;">บาท / นาทีของ Constraint</div>
+        </div>
+        <div style="background:#0f766e;color:white;border-radius:10px;padding:16px 20px;">
+          <div style="font-size:11px;opacity:.8;margin-bottom:4px;">📈 กำลังผลิตสูงสุด 100%</div>
+          <div id="tpcm-max-cups" style="font-size:22px;font-weight:700;">—</div>
+          <div style="font-size:11px;opacity:.8;">ถ้วย/กะ (ถ้าแก้ Constraint)</div>
+        </div>
+        <div style="background:#7c3aed;color:white;border-radius:10px;padding:16px 20px;">
+          <div style="font-size:11px;opacity:.8;margin-bottom:4px;">💰 T ต่อกะ (100% Capacity)</div>
+          <div id="tpcm-max-t" style="font-size:22px;font-weight:700;">—</div>
+          <div style="font-size:11px;opacity:.8;">บาท Throughput / กะ</div>
+        </div>
+      </div>
+
+      <!-- Capacity Utilization Table -->
+      <div style="overflow-x:auto;">
+        <table class="edit-table" style="min-width:740px;">
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>ขั้นตอน</th>
+              <th style="width:110px;">กำลังผลิต 100% ✏️</th>
+              <th style="width:90px;">หน่วย ✏️</th>
+              <th style="width:120px;">Demand ✏️ (ถ้วย/ชม.)</th>
+              <th style="width:110px;">Capacity (ถ้วย/ชม.)</th>
+              <th style="width:160px;">Utilization %</th>
+              <th style="width:80px;">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="tpcm-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- TOC Insights -->
+      <div id="tpcm-insights" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Yield Funnel -->
+    <div class="card">
+      <div class="card-title">🌊 Yield Funnel — วัตถุดิบ → ถ้วยสำเร็จรูป</div>
+      <div id="yield-funnel"></div>
+    </div>
+
+    <!-- Output Summary -->
+    <div class="card">
+      <div class="card-title">📦 สรุปผลผลิต</div>
+      <div id="process-summary"></div>
+    </div>
+
+  </div><!-- /tab-process -->
+
+</div><!-- /main -->
+
+<!-- ═══ ADD/EDIT TASK MODAL ═══ -->
+<div class="modal-bg" id="taskModal">
+  <div class="modal">
+    <h3 id="modal-title">＋ เพิ่ม Task ใหม่</h3>
+    <input type="hidden" id="modal-task-id" value="">
+
+    <label>ชื่อกิจกรรม *</label>
+    <input type="text" id="m-name" placeholder="เช่น ทดสอบผลิตแช่เย็น">
+
+    <label>รายละเอียด</label>
+    <textarea id="m-detail" rows="2" placeholder="รายละเอียดกิจกรรม"></textarea>
+
+    <label>Stakeholder</label>
+    <input type="text" id="m-stakeholder" placeholder="เช่น OEM ส.ขอนแก่น">
+
+    <div class="modal-row">
+      <div>
+        <label>วันเริ่มต้น</label>
+        <input type="date" id="m-start">
+      </div>
+      <div>
+        <label>วันสิ้นสุด</label>
+        <input type="date" id="m-end">
+      </div>
+    </div>
+
+    <label>สถานะ</label>
+    <select id="m-status">
+      <option value="todo">To Do</option>
+      <option value="ongoing">In Progress</option>
+      <option value="done">Done</option>
+      <option value="overdue">Overdue</option>
+    </select>
+
+    <label>สีบน Gantt</label>
+    <select id="m-color">
+      <option value="green">🟢 Green</option>
+      <option value="blue">🔵 Blue</option>
+      <option value="amber">🟡 Amber</option>
+      <option value="purple">🟣 Purple</option>
+      <option value="teal">🩵 Teal</option>
+      <option value="red">🔴 Red</option>
+    </select>
+
+    <label>หมายเหตุ</label>
+    <input type="text" id="m-note" placeholder="(ถ้ามี)">
+
+    <div class="modal-actions">
+      <button class="btn btn-gray" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-green" onclick="saveTask()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">ผักโขมไทยแช่เย็น Project Dashboard &nbsp;|&nbsp; Value Sourcing Co., Ltd. &nbsp;|&nbsp; <span id="lastUpdate"></span></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+let tasks = [
+  { id:1,  name:'confirm สเปกการสินค้า รับเข้า โรงงาน', detail:'เพื่อประเมินต้นทุน',                                                  stakeholder:'Production HH',  start:'2026-06-22', end:'2026-06-27', status:'ongoing', note:'',               color:'green'  },
+  { id:2,  name:'ทดสอบผลิตแช่เย็น P2',                  detail:'P2.จงศิริฟู้ด, ใจฟู้ดส์',                                           stakeholder:'HH',             start:'2026-06-30', end:'2026-06-30', status:'todo',   note:'',               color:'green'  },
+  { id:3,  name:'ทดสอบรสชาติสินค้า',                    detail:'ทดสอบเปรียบเทียบ RM แช่แข็ง vs แช่เย็น ผักโขมอบชีส',              stakeholder:'CIPs',           start:'2026-07-01', end:'2026-07-11', status:'todo',   note:'',               color:'blue'   },
+  { id:4,  name:'ทดสอบชิม ภายใน ลิ้นทองคำ',            detail:'ไม่มีความต่าง ระหว่าง ผักโขมไทยแช่แข็ง กับแช่เย็น',               stakeholder:'CIPs',           start:'2026-07-12', end:'2026-07-12', status:'todo',   note:'',               color:'blue'   },
+  { id:5,  name:'ทดสอบการใช้ที่โรงงาน',                 detail:'ทดสอบการใช้งานในสายการผลิต',                                        stakeholder:'QCM',            start:'2026-07-11', end:'2026-07-18', status:'todo',   note:'',               color:'red'    },
+  { id:6,  name:'เข้ากระบวนการ Mer.7-11',               detail:'ส่ง Mer. (14 วัน Flow ปกติ)',                                        stakeholder:"Reo's deli",     start:'2026-08-10', end:'2026-08-30', status:'todo',   note:'',               color:'purple' },
+  { id:7,  name:'Test ผักแช่เย็น ผลิตสินค้าที่โรงงาน', detail:'ส่งมอบผักโขมไทยแช่เย็น ให้กับโรงงาน VSC',                         stakeholder:'VSC Production', start:'2026-07-15', end:'2026-08-07', status:'todo',   note:'',               color:'green'  },
+  { id:8,  name:'ยืนยัน สูตรอัตราผสมการใช้',           detail:'ยืนยัน จาก CIPs / BU reo\'s deli',                                  stakeholder:'CIPs/BU7-11',    start:'2026-07-15', end:'2026-07-16', status:'todo',   note:'',               color:'blue'   },
+  { id:9,  name:'ทดสอบ Shelf life 12 วัน',              detail:'ทดสอบ Shelf life 12 วัน',                                           stakeholder:'CIPs',           start:'2026-09-01', end:'2026-09-15', status:'todo',   note:'',               color:'blue'   },
+  { id:10, name:'ตรวจโภชนาการ + เปลี่ยนฉลาก',          detail:'ตรวจโภชนาการและปรับปรุงฉลากสินค้า',                                stakeholder:"Reo's deli",     start:'2026-09-15', end:'2026-09-30', status:'todo',   note:'',               color:'purple' },
+  { id:11, name:'เซ็นสัญญาการผลิต',                     detail:'ลงนามสัญญาการผลิตร่วมกับโรงงาน',                                   stakeholder:"P'ปั๊บ",         start:'2026-07-01', end:'2026-08-01', status:'todo',   note:'',               color:'amber'  },
+  { id:12, name:'จองคิว OEM แช่เย็น',                   detail:'เปิด PR และ PO เพื่อล็อคคิวผลิตสินค้า',                           stakeholder:'HH, SSC',        start:'2026-07-15', end:'2026-08-07', status:'todo',   note:'',               color:'amber'  },
+  { id:13, name:'SSC วางแผน Cold Chain',                 detail:'วางแผนคิวการส่งสินค้าในระบบ Cold Chain',                          stakeholder:'Cold Chain',     start:'2026-10-10', end:'2026-10-10', status:'todo',   note:'คุย SSC แผน',   color:'blue'   },
+  { id:14, name:'ผักโขมไทย ไม่มีสิ่งแปลกปลอม สด',      detail:'ผลิตผักโขมไทย สด ปลอดสิ่งแปลกปลอม',                               stakeholder:'SFT, King Farm', start:'2026-06-28', end:'2026-10-10', status:'ongoing', note:'',               color:'teal'   },
+  { id:15, name:'เมล็ดพันธุ์ TA024',                    detail:'ตรวจสอบความเพียงพอของเมล็ดพันธุ์',                                 stakeholder:'บจก.เพื่อเกษตร', start:'2026-06-17', end:'2026-06-30', status:'todo',   note:'',               color:'teal'   },
+  { id:16, name:'Audit โรงงาน QC/QA',                   detail:'ตรวจสอบระยะเวลาการตรวจเชื้อ',                                     stakeholder:'QCM',            start:'2026-10-01', end:'2026-10-01', status:'todo',   note:'',               color:'red'    },
+  { id:17, name:'เริ่มใช้ผักโขมไทยแช่เย็น',             detail:'เริ่มใช้ผักโขมไทยแช่เย็น ในสายการผลิต',                          stakeholder:'HH',             start:'2026-10-15', end:'2026-10-15', status:'ongoing', note:'',              color:'green'  },
+];
+
+let stakeholders = [
+  { stage:'Source',     name:'SFT, King Farm',                    role:'ผู้ปลูกและจัดหาผักโขมไทย',        kpi:'ปริมาณ, คุณภาพ, ความต่อเนื่อง'    },
+  { stage:'Processing', name:'OEM Processor\n(จงศิริฟู้ด, ใจฟู้ดส์)', role:'แปรรูปและบรรจุผักโขมแช่เย็น', kpi:'Yield, Shelf Life, Food Safety'   },
+  { stage:'Logistics',  name:'Cold Chain Transport',               role:'ขนส่งวัตถุดิบแช่เย็น',            kpi:'อุณหภูมิ, Lead Time'               },
+  { stage:'Receiving',  name:'VSC Warehouse',                      role:'รับเข้าและจัดเก็บ RM',            kpi:'Inventory Accuracy'                },
+  { stage:'Production', name:'VSC Production',                     role:'ใช้วัตถุดิบในการผลิต',            kpi:'Yield, Productivity'               },
+  { stage:'Quality',    name:'QA / QC',                            role:'ตรวจสอบคุณภาพและความปลอดภัย',    kpi:'Specification Compliance'          },
+  { stage:'CIPs',       name:'Product Development',                role:'ทดสอบการใช้งานและคุณภาพสินค้า',  kpi:'Product Performance'               },
+  { stage:'TA, HH',     name:'Supply Chain Team',                  role:'วางแผนและบริหาร Flow',            kpi:'Service Level, Cost'               },
+  { stage:'Finance',    name:'Finance',                            role:'วิเคราะห์ผลตอบแทน และต้นทุน',    kpi:'Cost Saving, ROI, Cost Reduction'  },
+  { stage:'Seed',       name:'บจก.เพื่อเกษตร',                    role:'จัดหาเมล็ดพันธุ์ TA024',         kpi:'ความเพียงพอ'                       },
+];
+
+let nextTaskId = Math.max(0, ...tasks.map(t => t.id)) + 1;
+
+// ══════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════
+function updateClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('th-TH');
+  document.getElementById('datestr').textContent = now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('lastUpdate').textContent = 'อัปเดต: '+now.toLocaleString('th-TH');
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ══════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  closeGanttEdit();
+  if(id === 'gantt') setTimeout(() => { drawGantt(); ganttDirty = false; }, 50);
+}
+
+// ══════════════════════════════════════════════
+// KPI COUNTERS
+// ══════════════════════════════════════════════
+function updateKPIs(){
+  const counts = {todo:0, ongoing:0, done:0, overdue:0};
+  tasks.forEach(t => counts[t.status] = (counts[t.status]||0)+1);
+  const total = tasks.length;
+  document.getElementById('kpi-total').textContent   = total;
+  document.getElementById('kpi-ongoing').textContent = counts.ongoing||0;
+  document.getElementById('kpi-done').textContent    = counts.done||0;
+  document.getElementById('cnt-todo').textContent    = counts.todo||0;
+  document.getElementById('cnt-ing').textContent     = counts.ongoing||0;
+  document.getElementById('cnt-done').textContent    = counts.done||0;
+  const pct = total ? Math.round(((counts.done||0)/total)*100) : 0;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-bar').style.width = pct+'%';
+
+  // Milestones (first 5 tasks with dates, sorted by start)
+  const sorted = [...tasks].filter(t=>t.start).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,5);
+  const ml = document.getElementById('milestone-list');
+  ml.innerHTML = '';
+  sorted.forEach(t=>{
+    const d = new Date(t.start).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+    const dot = {todo:'#9ca3af',ongoing:'#f59e0b',done:'#2e8b45',overdue:'#dc2626'}[t.status];
+    ml.innerHTML += `<div style="display:flex;gap:10px;align-items:center;">
+      <div style="width:2px;height:14px;background:${dot};border-radius:2px;flex-shrink:0;"></div>
+      <div style="width:90px;font-size:11px;color:var(--gray-400);flex-shrink:0;">${d}</div>
+      <div style="font-size:12px;font-weight:600;">${t.name}</div>
+    </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// TASK TABLE
+// ══════════════════════════════════════════════
+function renderTasks(){
+  const filter = document.getElementById('filterStatus').value;
+  const tbody  = document.getElementById('task-tbody');
+  tbody.innerHTML = '';
+
+  tasks.filter(t => filter==='all' || t.status===filter).forEach((t, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="text-align:center;font-weight:700;color:var(--gray-400);font-size:12px;">${idx+1}</td>
+      <td><input type="text" value="${esc(t.name)}" onchange="updateField(${t.id},'name',this.value)" style="font-weight:600;"></td>
+      <td><textarea rows="2" onchange="updateField(${t.id},'detail',this.value)" style="font-size:12px;">${esc(t.detail)}</textarea></td>
+      <td><input type="text" value="${esc(t.stakeholder)}" onchange="updateField(${t.id},'stakeholder',this.value)"></td>
+      <td><input type="date" value="${t.start||''}" onchange="updateField(${t.id},'start',this.value)"></td>
+      <td><input type="date" value="${t.end||''}"   onchange="updateField(${t.id},'end',this.value)"></td>
+      <td>
+        <select class="status-select ${t.status}" onchange="updateField(${t.id},'status',this.value);this.className='status-select '+this.value;updateKPIs();">
+          <option value="todo"    ${t.status==='todo'    ?'selected':''}>To Do</option>
+          <option value="ongoing" ${t.status==='ongoing' ?'selected':''}>In Progress</option>
+          <option value="done"    ${t.status==='done'    ?'selected':''}>Done</option>
+          <option value="overdue" ${t.status==='overdue' ?'selected':''}>Overdue</option>
+        </select>
+      </td>
+      <td><input type="text" value="${esc(t.note||'')}" placeholder="หมายเหตุ..." onchange="updateField(${t.id},'note',this.value)"></td>
+      <td><button class="del-btn" onclick="deleteTask(${t.id})" title="ลบ Task">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+  updateKPIs();
+}
+
+let ganttDirty = false;
+
+function updateField(id, field, value){
+  const t = tasks.find(x => x.id===id);
+  if(t) t[field] = value;
+  updateKPIs();
+  ganttDirty = true;
+  if(document.getElementById('tab-gantt').classList.contains('active')) drawGantt();
+}
+
+function deleteTask(id){
+  if(!confirm('ลบ Task นี้?')) return;
+  tasks = tasks.filter(x => x.id !== id);
+  renderTasks();
+  ganttDirty = true;
+  if(document.getElementById('tab-gantt').classList.contains('active')) drawGantt();
+  autoSave();
+}
+
+// ══════════════════════════════════════════════
+// ADD/EDIT TASK MODAL
+// ══════════════════════════════════════════════
+function openAddTask(){
+  document.getElementById('modal-title').textContent = '＋ เพิ่ม Task ใหม่';
+  document.getElementById('modal-task-id').value = '';
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-detail').value = '';
+  document.getElementById('m-stakeholder').value = '';
+  document.getElementById('m-start').value = '';
+  document.getElementById('m-end').value = '';
+  document.getElementById('m-status').value = 'todo';
+  document.getElementById('m-color').value = 'green';
+  document.getElementById('m-note').value = '';
+  document.getElementById('taskModal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('taskModal').classList.remove('open');
+}
+
+function saveTask(){
+  const name = document.getElementById('m-name').value.trim();
+  if(!name){ alert('กรุณาระบุชื่อกิจกรรม'); return; }
+  const id = document.getElementById('modal-task-id').value;
+  if(id){
+    const t = tasks.find(x => x.id===parseInt(id));
+    if(t){
+      t.name = name;
+      t.detail = document.getElementById('m-detail').value;
+      t.stakeholder = document.getElementById('m-stakeholder').value;
+      t.start = document.getElementById('m-start').value;
+      t.end   = document.getElementById('m-end').value;
+      t.status = document.getElementById('m-status').value;
+      t.color  = document.getElementById('m-color').value;
+      t.note   = document.getElementById('m-note').value;
+    }
+  } else {
+    tasks.push({
+      id: nextTaskId++,
+      name, detail: document.getElementById('m-detail').value,
+      stakeholder: document.getElementById('m-stakeholder').value,
+      start: document.getElementById('m-start').value,
+      end:   document.getElementById('m-end').value,
+      status: document.getElementById('m-status').value,
+      color:  document.getElementById('m-color').value,
+      note:   document.getElementById('m-note').value,
+    });
+  }
+  closeModal();
+  renderTasks();
+  ganttDirty = true;
+  if(document.getElementById('tab-gantt').classList.contains('active')) drawGantt();
+  autoSave();
+}
+
+// Close modal on background click
+document.getElementById('taskModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+// ══════════════════════════════════════════════
+// STAKEHOLDER TABLE
+// ══════════════════════════════════════════════
+function renderStakeholders(){
+  const tbody = document.getElementById('sh-tbody');
+  tbody.innerHTML = '';
+  stakeholders.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${esc(s.stage)}" onchange="stakeholders[${i}].stage=this.value;autoSave()"></td>
+      <td><input type="text" value="${esc(s.name)}"  onchange="stakeholders[${i}].name=this.value;autoSave()"></td>
+      <td><input type="text" value="${esc(s.role)}"  onchange="stakeholders[${i}].role=this.value;autoSave()"></td>
+      <td><input type="text" value="${esc(s.kpi)}"   onchange="stakeholders[${i}].kpi=this.value;autoSave()"></td>
+      <td><button class="del-btn" onclick="deleteStakeholder(${i})" title="ลบ">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addStakeholder(){
+  stakeholders.push({ stage:'', name:'', role:'', kpi:'' });
+  renderStakeholders();
+  // scroll to bottom of table
+  const tbody = document.getElementById('sh-tbody');
+  tbody.lastElementChild && tbody.lastElementChild.querySelector('input').focus();
+  autoSave();
+}
+
+function deleteStakeholder(i){
+  if(!confirm('ลบ Stakeholder นี้?')) return;
+  stakeholders.splice(i, 1);
+  renderStakeholders();
+  autoSave();
+}
+
+// ══════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════
+function exportTasks(){
+  const header = ['No','กิจกรรม','รายละเอียด','Stakeholder','วันเริ่ม','วันสิ้นสุด','สถานะ','หมายเหตุ'];
+  const rows = tasks.map((t,i) => [i+1, t.name, t.detail, t.stakeholder, t.start, t.end, {todo:'To Do',ongoing:'In Progress',done:'Done',overdue:'Overdue'}[t.status]||t.status, t.note||'']);
+  const csv = [header,...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'ผักโขมไทยแช่เย็น_tasks.csv'; a.click();
+}
+
+// ══════════════════════════════════════════════
+// GANTT (Canvas)
+// ══════════════════════════════════════════════
+const COLORS = { green:'#2e8b45', blue:'#2563eb', amber:'#f59e0b', purple:'#7c3aed', teal:'#0d9488', red:'#dc2626' };
+
+function drawGantt(){
+  const canvas = document.getElementById('ganttCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth;
+  const LABEL_W = 210, ROW_H = 52, HEADER_H = 60, PAD = 12;
+  const H = HEADER_H + ROW_H * tasks.length + PAD;
+
+  canvas.width  = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+
+  // Determine date range from tasks + add buffer
+  const allDates = tasks.flatMap(t=>[t.start,t.end].filter(Boolean)).map(d=>new Date(d));
+  const minD = allDates.length ? new Date(Math.min(...allDates)) : new Date('2026-06-15');
+  const maxD = allDates.length ? new Date(Math.max(...allDates)) : new Date('2026-11-30');
+  minD.setDate(minD.getDate()-7); maxD.setDate(maxD.getDate()+14);
+  const totalDays = (maxD - minD) / 86400000;
+  const chartW = W - LABEL_W - PAD;
+
+  function dx(d){ return LABEL_W + ((new Date(d)-minD)/86400000/totalDays)*chartW; }
+
+  // BG
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  tasks.forEach((_,i)=>{ ctx.fillStyle=i%2===0?'#fafafa':'#fff'; ctx.fillRect(0,HEADER_H+i*ROW_H,W,ROW_H); });
+
+  // Header bg
+  ctx.fillStyle='#e8f5ea'; ctx.fillRect(LABEL_W,0,chartW,HEADER_H);
+
+  // Months
+  const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  let cur = new Date(minD.getFullYear(), minD.getMonth(), 1);
+  while(cur <= maxD){
+    const x = dx(cur);
+    ctx.strokeStyle='#b2dfbb'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,HEADER_H); ctx.lineTo(x,H); ctx.stroke();
+    const next = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+    const nx = Math.min(dx(next), W-PAD);
+    const adYear = cur.getFullYear();
+    const beYear2d = String(adYear + 543).slice(-2);
+    // Row 1: month + พ.ศ. short
+    ctx.fillStyle='#1a5c2a'; ctx.font='bold 12px Sarabun,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(months[cur.getMonth()]+' '+beYear2d, (x+nx)/2, HEADER_H-26);
+    // Row 2: ค.ศ.
+    ctx.font='10px Sarabun,sans-serif'; ctx.fillStyle='#2563eb';
+    ctx.fillText('ค.ศ. '+adYear, (x+nx)/2, HEADER_H-12);
+    // week ticks
+    let w = new Date(cur); w.setDate(w.getDate()+7);
+    while(w < next && w < maxD){ const wx=dx(w); ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=.4; ctx.beginPath(); ctx.moveTo(wx,HEADER_H); ctx.lineTo(wx,H); ctx.stroke(); w.setDate(w.getDate()+7); }
+    cur = next;
+  }
+
+  // Today
+  const todayX = dx(new Date());
+  ctx.strokeStyle='#dc2626'; ctx.lineWidth=2; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(todayX,0); ctx.lineTo(todayX,H); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#dc2626'; ctx.font='bold 10px Sarabun,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('วันนี้', todayX, 13);
+
+  // Header line
+  ctx.strokeStyle='#2e8b45'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,HEADER_H); ctx.lineTo(W,HEADER_H); ctx.stroke();
+
+  // Rows
+  tasks.forEach((t,i)=>{
+    const y = HEADER_H+i*ROW_H, midY = y+ROW_H/2;
+    ctx.strokeStyle='#e5e7eb'; ctx.lineWidth=.5;
+    ctx.beginPath(); ctx.moveTo(0,y+ROW_H); ctx.lineTo(W,y+ROW_H); ctx.stroke();
+
+    // Label — task name + stakeholder below
+    ctx.fillStyle='#1f2937'; ctx.font='600 13px Sarabun,sans-serif'; ctx.textAlign='left';
+    const lbl = `${i+1}. ${t.name}`;
+    ctx.fillText(lbl.length>26?lbl.slice(0,25)+'…':lbl, 8, midY-3);
+    ctx.fillStyle='#9ca3af'; ctx.font='11px Sarabun,sans-serif';
+    ctx.fillText(t.stakeholder||'', 8, midY+11);
+
+    if(!t.start) return;
+    const x1 = dx(t.start);
+    const x2 = t.end ? Math.max(dx(t.end), x1+8) : x1+8;
+    const bh=32, by=midY-16, bw = x2-x1;
+
+    // bar shadow
+    ctx.shadowColor='rgba(0,0,0,.12)'; ctx.shadowBlur=4; ctx.shadowOffsetY=2;
+    ctx.fillStyle = COLORS[t.color]||COLORS.green;
+    rr(ctx,x1,by,bw,bh,6); ctx.fill();
+    ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+
+    // subtle highlight stripe at top
+    ctx.fillStyle='rgba(255,255,255,.18)';
+    rr(ctx,x1,by,bw,bh/2,6); ctx.fill();
+
+    const dotC={todo:'#9ca3af',ongoing:'#f59e0b',done:'#2e8b45',overdue:'#dc2626'}[t.status];
+    ctx.fillStyle=dotC; ctx.beginPath(); ctx.arc(x1-7,midY,5,0,Math.PI*2); ctx.fill();
+
+    if(bw>60){
+      ctx.fillStyle='rgba(255,255,255,.95)'; ctx.font='bold 12px Sarabun,sans-serif'; ctx.textAlign='left';
+      const sh=t.stakeholder.length>14?t.stakeholder.slice(0,13)+'…':t.stakeholder;
+      ctx.fillText(sh,x1+8,midY-2);
+      if(bw>120 && t.start){
+        const endStr = t.end&&t.end!==t.start?' – '+t.end.slice(5):' ';
+        ctx.font='10px Sarabun,sans-serif'; ctx.fillStyle='rgba(255,255,255,.75)';
+        ctx.fillText(t.start.slice(5)+endStr, x1+8, midY+11);
+      }
+    }
+  });
+
+  ctx.strokeStyle='#b2dfbb'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(LABEL_W,0); ctx.lineTo(LABEL_W,H); ctx.stroke();
+
+  canvas._tasks = tasks.map((t,i)=>({t, y:HEADER_H+i*ROW_H, h:ROW_H, x1:dx(t.start||new Date()), x2:Math.max(dx(t.end||t.start||new Date()),dx(t.start||new Date())+8)}));
+}
+
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+// ── Gantt mouse helpers ──
+function ganttHit(canvas, e){
+  if(!canvas._tasks) return null;
+  const rect = canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+  return canvas._tasks.find(d=>mx>=d.x1-10&&mx<=d.x2+10&&my>=d.y&&my<=d.y+d.h)||null;
+}
+
+const ganttCanvas = document.getElementById('ganttCanvas');
+
+ganttCanvas.addEventListener('mousemove', function(e){
+  const tip=document.getElementById('ganttTooltip');
+  const hit=ganttHit(this,e);
+  if(hit){
+    const t=hit.t; const sl={todo:'To Do',ongoing:'In Progress',done:'Done',overdue:'Overdue'};
+    tip.innerHTML=`<strong>${t.name}</strong><br>👤 ${t.stakeholder||'—'}<br>📅 ${t.start||'—'} → ${t.end||'—'}<br>สถานะ: ${sl[t.status]||t.status}${t.note?'<br>📝 '+t.note:''}`;
+    tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-10)+'px';
+    this.style.cursor='pointer';
+  } else { tip.style.display='none'; this.style.cursor='default'; }
+});
+ganttCanvas.addEventListener('mouseleave', ()=>{
+  document.getElementById('ganttTooltip').style.display='none';
+});
+
+// ── Gantt click → edit popup ──
+let _geditId = null;
+ganttCanvas.addEventListener('click', function(e){
+  const hit = ganttHit(this, e);
+  if(!hit){ closeGanttEdit(); return; }
+  document.getElementById('ganttTooltip').style.display='none';
+  const t = hit.t;
+  _geditId = t.id;
+  document.getElementById('gedit-title').textContent = t.name;
+  document.getElementById('gedit-start').value  = t.start||'';
+  document.getElementById('gedit-end').value    = t.end||'';
+  document.getElementById('gedit-status').value = t.status||'todo';
+  const pop = document.getElementById('ganttEditPopup');
+  pop.style.display = 'block';
+  // position popup: prefer left of click, flip if near right edge
+  const vw = window.innerWidth;
+  let px = e.clientX + 12;
+  if(px + 290 > vw) px = e.clientX - 292;
+  pop.style.left = Math.max(4, px)+'px';
+  pop.style.top  = Math.min(e.clientY - 10, window.innerHeight - pop.offsetHeight - 16)+'px';
+});
+
+function closeGanttEdit(){
+  document.getElementById('ganttEditPopup').style.display='none';
+  _geditId = null;
+}
+
+function applyGanttEdit(){
+  if(_geditId === null) return;
+  const t = tasks.find(x=>x.id===_geditId);
+  if(!t){ closeGanttEdit(); return; }
+  t.start  = document.getElementById('gedit-start').value;
+  t.end    = document.getElementById('gedit-end').value;
+  t.status = document.getElementById('gedit-status').value;
+  closeGanttEdit();
+  // sync both views
+  renderTasks();
+  updateKPIs();
+  drawGantt();
+  autoSave();
+}
+
+// Close popup when clicking outside
+document.addEventListener('click', e=>{
+  const pop = document.getElementById('ganttEditPopup');
+  if(pop.style.display==='block' && !pop.contains(e.target) && e.target!==ganttCanvas) closeGanttEdit();
+});
+
+window.addEventListener('resize', ()=>{ if(document.getElementById('tab-gantt').classList.contains('active')) drawGantt(); });
+
+// ══════════════════════════════════════════════
+// UTIL
+// ══════════════════════════════════════════════
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// PERSISTENCE — localStorage auto-save
+// ══════════════════════════════════════════════
+var STORAGE_KEY = 'thai_spinach_dashboard_v2';
+var _saveTimer = null;
+
+function showToast(msg, isErr){
+  var t = document.getElementById('toast');
+  if(!t) return;
+  t.textContent = (isErr?'⚠️ ':' ✓ ') + msg;
+  t.style.background = isErr ? '#dc2626' : '#1a5c2a';
+  t.style.opacity = '1';
+  clearTimeout(t._hide);
+  t._hide = setTimeout(function(){ t.style.opacity='0'; }, 2200);
+}
+
+function setSaveStatus(msg){
+  var el = document.getElementById('save-status');
+  if(el) el.textContent = msg;
+}
+
+function saveToStorage(){
+  try {
+    var state = {
+      tasks:         tasks,
+      stakeholders:  stakeholders,
+      ingredients:   ingredients,
+      pkCosts:       pkCosts,
+      prodCosts:     prodCosts,
+      processPhases: processPhases.map(function(p){
+        var c=Object.assign({},p); delete c._editing; delete c._utilPct; delete c._isConstraint; delete c._maxCupsHr; delete c._demandCupsHr; return c;
+      }),
+      savedAt: new Date().toLocaleString('th-TH')
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    setSaveStatus('บันทึกล่าสุด: ' + state.savedAt);
+    return true;
+  } catch(e){ setSaveStatus('⚠️ บันทึกไม่ได้: '+e.message); return false; }
+}
+
+function autoSave(){
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(function(){ saveToStorage(); }, 800);
+}
+
+function manualSave(){
+  if(saveToStorage()) showToast('บันทึกแล้ว');
+  else showToast('บันทึกไม่สำเร็จ', true);
+}
+
+function loadFromStorage(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    var d = JSON.parse(raw);
+    if(!d || !d.tasks) return false;
+    if(d.tasks)         tasks         = d.tasks;
+    if(d.stakeholders)  stakeholders  = d.stakeholders;
+    if(d.ingredients)   ingredients   = d.ingredients;
+    if(d.pkCosts)       pkCosts       = d.pkCosts;
+    if(d.prodCosts)     prodCosts     = d.prodCosts;
+    if(d.processPhases) processPhases = d.processPhases;
+    setSaveStatus('โหลดข้อมูลจาก: ' + (d.savedAt||'—'));
+    return true;
+  } catch(e){ return false; }
+}
+
+function exportJSON(){
+  var state = {
+    tasks: tasks, stakeholders: stakeholders,
+    ingredients: ingredients, pkCosts: pkCosts, prodCosts: prodCosts,
+    processPhases: processPhases.map(function(p){
+      var c=Object.assign({},p); delete c._editing; delete c._utilPct; delete c._isConstraint; delete c._maxCupsHr; delete c._demandCupsHr; return c;
+    }),
+    exportedAt: new Date().toLocaleString('th-TH')
+  };
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'spinach_dashboard_data_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  showToast('Export สำเร็จ');
+}
+
+function importJSON(input){
+  var file = input.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      var d = JSON.parse(e.target.result);
+      if(!d.tasks) throw new Error('ไฟล์ไม่ถูกต้อง');
+      if(d.tasks)         tasks         = d.tasks;
+      if(d.stakeholders)  stakeholders  = d.stakeholders;
+      if(d.ingredients)   ingredients   = d.ingredients;
+      if(d.pkCosts)       pkCosts       = d.pkCosts;
+      if(d.prodCosts)     prodCosts     = d.prodCosts;
+      if(d.processPhases) processPhases = d.processPhases;
+      saveToStorage();
+      renderTasks(); renderStakeholders(); updateKPIs(); recalcCost(); recalcProcess();
+      showToast('Import สำเร็จ — โหลดข้อมูลจาก ' + (d.exportedAt||file.name));
+    } catch(ex){ showToast('Import ล้มเหลว: ' + ex.message, true); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function importCSV(input){
+  var file = input.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      var text = e.target.result.replace(/^﻿/,''); // strip BOM
+      var lines = text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+      if(lines.length < 2){ showToast('ไฟล์ว่างหรือไม่มีข้อมูล', true); return; }
+
+      // Parse CSV (handle quoted fields)
+      function parseRow(line){
+        var result=[], cur='', inQ=false;
+        for(var i=0;i<line.length;i++){
+          var c=line[i];
+          if(c==='"'){ inQ=!inQ; }
+          else if(c===','&&!inQ){ result.push(cur.trim()); cur=''; }
+          else { cur+=c; }
+        }
+        result.push(cur.trim());
+        return result;
+      }
+
+      var header = parseRow(lines[0]).map(function(h){ return h.replace(/"/g,'').trim(); });
+      var colNo    = header.indexOf('No');
+      var colName  = header.indexOf('กิจกรรม');
+      var colDet   = header.indexOf('รายละเอียด');
+      var colStk   = header.indexOf('Stakeholder');
+      var colStart = header.indexOf('วันเริ่ม');
+      var colEnd   = header.indexOf('วันสิ้นสุด');
+      var colStat  = header.indexOf('สถานะ');
+      var colNote  = header.indexOf('หมายเหตุ');
+
+      if(colName<0||colStart<0){ showToast('ไม่พบคอลัมน์ที่ต้องการ (กิจกรรม, วันเริ่ม)', true); return; }
+
+      var statusMap = {'in progress':'ongoing','todo':'todo','to do':'todo','done':'done','complete':'done','completed':'done'};
+      var colorMap  = function(stk){
+        stk = (stk||'').toLowerCase();
+        if(stk.includes('cip')||stk.includes('bu7')||stk.includes('shelf')) return 'blue';
+        if(stk.includes('qc')||stk.includes('qcm')||stk.includes('audit')) return 'red';
+        if(stk.includes('mer')||stk.includes("reo")||stk.includes('deli')) return 'purple';
+        if(stk.includes('oem')||stk.includes("p'ปั๊บ")||stk.includes('สัญญา')) return 'amber';
+        if(stk.includes('farm')||stk.includes('sft')||stk.includes('เกษตร')||stk.includes('ta024')) return 'teal';
+        if(stk.includes('cold')||stk.includes('ssc')||stk.includes('chain')) return 'blue';
+        return 'green';
+      };
+
+      var newTasks=[], added=0, updated=0;
+      lines.slice(1).forEach(function(line){
+        var f = parseRow(line);
+        if(!f[colName>0?colName:1]) return;
+        var no   = colNo>=0    ? parseInt(f[colNo])||0 : 0;
+        var name = (colName>=0 ? f[colName] : '').replace(/"/g,'');
+        var det  = (colDet>=0  ? f[colDet]  : '').replace(/"/g,'');
+        var stk  = (colStk>=0  ? f[colStk]  : '').replace(/"/g,'').trim();
+        var s    = (colStart>=0? f[colStart] : '').replace(/"/g,'');
+        var en   = (colEnd>=0  ? f[colEnd]   : '').replace(/"/g,'');
+        var stat = (colStat>=0 ? f[colStat]  : 'todo').replace(/"/g,'').toLowerCase().trim();
+        var note = (colNote>=0 ? f[colNote]  : '').replace(/"/g,'');
+        var mappedStat = statusMap[stat]||'todo';
+        var color = colorMap(stk);
+
+        // match existing by name or id
+        var existing = tasks.find(function(t){ return t.id===no || t.name===name; });
+        if(existing){
+          existing.name=name; existing.detail=det; existing.stakeholder=stk;
+          existing.start=s; existing.end=en; existing.status=mappedStat;
+          existing.note=note; existing.color=color;
+          updated++;
+        } else {
+          var maxId = tasks.reduce(function(m,t){ return Math.max(m,t.id); },0);
+          tasks.push({id:no||maxId+1,name:name,detail:det,stakeholder:stk,start:s,end:en,status:mappedStat,note:note,color:color});
+          added++;
+        }
+      });
+
+      saveToStorage();
+      renderTasks(); updateKPIs();
+      ganttDirty=true;
+      showToast('CSV: เพิ่ม '+added+' รายการ, อัปเดต '+updated+' รายการ');
+    } catch(ex){ showToast('CSV import ล้มเหลว: '+ex.message, true); }
+  };
+  reader.readAsText(file,'UTF-8');
+  input.value='';
+}
+
+function resetToDefaults(){
+  if(!confirm('ล้างข้อมูลที่บันทึกไว้ทั้งหมดและโหลดค่าเริ่มต้น?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// ── Hook autoSave into all mutations ──────────────────────────────────────
+var _origUpdateField = updateField;
+updateField = function(id,field,value){ _origUpdateField(id,field,value); autoSave(); };
+
+var _origRenderStake = renderStakeholders;
+renderStakeholders = function(){
+  _origRenderStake.apply(this,arguments);
+  autoSave();
+};
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+var _storageLoaded = loadFromStorage();
+
+renderTasks();
+renderStakeholders();
+updateKPIs();
+
+// ══════════════════════════════════════════════
+// COST & TOC DATA
+// ══════════════════════════════════════════════
+let ingredients = [
+  { id:'i1',  component:'ผักโขมผัด', name:'ผักโขมไทยแช่แข็ง',  price:47,     grams:64,  yld:54  },
+  { id:'i2',  component:'ผักโขมผัด', name:'หอมหัวใหญ่',          price:52,     grams:5,   yld:90  },
+  { id:'i3',  component:'ผักโขมผัด', name:'เนยเค็ม',              price:180,    grams:3,   yld:99  },
+  { id:'i4',  component:'ผักโขมผัด', name:'แป้งรู',               price:26.16,  grams:1,   yld:99  },
+  { id:'i5',  component:'ผักโขมผัด', name:'เกลือ',                price:14,     grams:0.5, yld:99  },
+  { id:'i6',  component:'ชีสซอส',    name:'ครีมเทียม',            price:80,     grams:12,  yld:99  },
+  { id:'i7',  component:'ชีสซอส',    name:'ชีสมอสซาเรลล่า',     price:225,    grams:10,  yld:97  },
+  { id:'i8',  component:'ชีสซอส',    name:'อาโรมาต',              price:187.67, grams:2,   yld:99  },
+  { id:'i9',  component:'ชีสซอส',    name:'เกลือ (ซอส)',          price:14,     grams:0.5, yld:99  },
+  { id:'i10', component:'ชีสอบ',     name:'แผ่นชีส',              price:225,    grams:4,   yld:50  },
+  { id:'i11', component:'ชีสอบ',     name:'พาเมซาน',              price:500,    grams:2,   yld:99  },
+];
+
+let pkCosts = [
+  { id:'pk1', name:'ถาดเยื่อพืช',  val:1.40  },
+  { id:'pk2', name:'ฟิล์ม',         val:0.462 },
+  { id:'pk3', name:'ปลอกกระดาษ',   val:0.55  },
+];
+
+let prodCosts = [
+  { id:'pr1', name:'Labour',       val:1.75 },
+  { id:'pr2', name:'Electric',     val:0.23 },
+  { id:'pr3', name:'Water',        val:0.02 },
+  { id:'pr4', name:'Depreciation', val:0.16 },
+  { id:'pr5', name:'Transport',    val:0.81 },
+  { id:'pr6', name:'Overhead',     val:0.86 },
+];
+
+// ══════════════════════════════════════════════
+// COST HELPERS
+// ══════════════════════════════════════════════
+function getNum(id){ return parseFloat(document.getElementById(id)&&document.getElementById(id).value)||0; }
+
+function calcNetSales(){
+  const sell   = getNum('cp-sell');
+  const shopGP = getNum('cp-shopgp')/100;
+  const rebate = getNum('cp-rebate')/100;
+  const damage = getNum('cp-damage')/100;
+  const cdc    = getNum('cp-cdc')/100;
+  return (sell/1.07)*(1-shopGP)*(1-rebate)*(1-damage)*(1-cdc);
+}
+
+function calcIngCost(ing){
+  const rawG = ing.grams / (ing.yld/100);
+  return (rawG/1000)*ing.price;
+}
+
+// ══════════════════════════════════════════════
+// RENDER INGREDIENT TABLE
+// ══════════════════════════════════════════════
+function renderIngTable(){
+  const tbody = document.getElementById('ing-tbody');
+  if(!tbody) return;
+  const loss = getNum('cp-loss')/100;
+
+  tbody.innerHTML = ingredients.map(function(ing,idx){
+    const rawG = (ing.grams/(ing.yld/100)).toFixed(1);
+    const cost = calcIngCost(ing).toFixed(3);
+    return '<tr>'+
+      '<td style="padding:5px 8px;color:#9ca3af;font-size:11px;">'+(idx+1)+'</td>'+
+      '<td style="padding:5px 6px;"><input value="'+esc(ing.component)+'" onchange="ingredients['+idx+'].component=this.value;recalcCost()" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:5px 6px;"><input value="'+esc(ing.name)+'" onchange="ingredients['+idx+'].name=this.value" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:5px 6px;"><input type="number" value="'+ing.price+'" step="0.01" min="0" onchange="ingredients['+idx+'].price=parseFloat(this.value)||0;recalcCost()" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:5px 6px;"><input type="number" value="'+ing.grams+'" step="0.1" min="0" onchange="ingredients['+idx+'].grams=parseFloat(this.value)||0;recalcCost()" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:5px 6px;"><input type="number" value="'+ing.yld+'" step="0.5" min="1" max="100" onchange="ingredients['+idx+'].yld=parseFloat(this.value)||99;recalcCost()" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:5px 10px;font-size:12px;color:#4b5563;">'+rawG+'g</td>'+
+      '<td style="padding:5px 10px;font-size:12px;font-weight:600;">'+cost+'</td>'+
+      '<td style="padding:4px;"><button onclick="ingredients.splice('+idx+',1);recalcCost()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:4px;padding:2px 7px;cursor:pointer;font-size:11px;">x</button></td>'+
+    '</tr>';
+  }).join('');
+
+  const sub = ingredients.reduce(function(s,i){return s+calcIngCost(i);},0);
+  const tot = sub*(1+loss);
+  var el1=document.getElementById('ing-rm-sub'), el2=document.getElementById('ing-rm-total'), el3=document.getElementById('ing-loss-note');
+  if(el1) el1.textContent=sub.toFixed(3)+' บ';
+  if(el2) el2.textContent=tot.toFixed(3)+' บ';
+  if(el3) el3.textContent='(+'+((loss*100).toFixed(1))+'%)';
+}
+
+// ══════════════════════════════════════════════
+// RENDER PK / PRODUCTION
+// ══════════════════════════════════════════════
+function renderPkProd(){
+  function fill(arr, tbodyId, totalId, arrName){
+    var tb=document.getElementById(tbodyId); if(!tb)return 0;
+    var tot=0;
+    tb.innerHTML=arr.map(function(r,i){
+      tot+=r.val;
+      return '<tr>'+
+        '<td style="padding:6px 10px;"><input value="'+esc(r.name)+'" onchange="'+arrName+'['+i+'].name=this.value" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+        '<td style="padding:6px 10px;"><input type="number" value="'+r.val+'" step="0.01" min="0" onchange="'+arrName+'['+i+'].val=parseFloat(this.value)||0;recalcCost()" style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '</tr>';
+    }).join('');
+    var tEl=document.getElementById(totalId); if(tEl) tEl.textContent=tot.toFixed(3)+' บ';
+    return tot;
+  }
+  fill(pkCosts,'pk-tbody','pk-total','pkCosts');
+  fill(prodCosts,'prod-tbody','prod-total','prodCosts');
+}
+
+// ══════════════════════════════════════════════
+// RENDER TOC
+// ══════════════════════════════════════════════
+function renderTOC(netSales, rmCost, pkTotal, prodTotal){
+  var T=netSales-rmCost, OE=pkTotal+prodTotal, NP=T-OE;
+  var metricsEl=document.getElementById('toc-metrics'); if(!metricsEl)return;
+  function badge(v,lbl){
+    var col=v>=0?'#2e8b45':'#dc2626';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#f9fafb;border-radius:6px;margin-bottom:6px;border-left:4px solid '+col+'">'+
+      '<span style="font-size:12px;">'+lbl+'</span>'+
+      '<span style="font-weight:700;font-size:14px;color:'+col+';">'+v.toFixed(2)+' บ</span></div>';
+  }
+  metricsEl.innerHTML=
+    badge(netSales,'Net Sales (S)')+
+    badge(-rmCost,'RM Cost (−TVC)')+
+    badge(T,'Throughput (T = S−TVC)')+
+    badge(-OE,'Operating Expense (−OE)')+
+    badge(NP,'Net Profit (NP = T−OE)')+
+    '<div style="font-size:11px;color:#9ca3af;margin-top:4px;">PK + Production = OE per cup</div>';
+
+  var stepsEl=document.getElementById('toc-5steps'); if(!stepsEl)return;
+  var minYld=Math.min.apply(null,ingredients.map(function(i){return i.yld;}));
+  var cIng=ingredients.find(function(i){return i.yld===minYld;})||{name:'—',component:'—'};
+  var steps=[
+    {n:1,t:'ระบุ Constraint',     d:'Yield ต่ำสุด: '+cIng.name+' ('+minYld+'%)'},
+    {n:2,t:'Exploit Constraint',  d:'เพิ่มประสิทธิภาพขั้นตอน "'+cIng.component+'" ก่อนลงทุนเพิ่ม'},
+    {n:3,t:'Subordinate Everything',d:'ปรับ schedule ไม่ให้ขั้นตอน constraint รอ'},
+    {n:4,t:'Elevate Constraint',  d:'เปลี่ยนเป็น ผักโขมไทยแช่เย็น (yield 89%) เพื่อยกระดับ constraint'},
+    {n:5,t:'Repeat',              d:'หา bottleneck ใหม่ (ความจุ OEM, cold chain)'},
+  ];
+  stepsEl.innerHTML=steps.map(function(s){
+    return '<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;">'+
+      '<div style="min-width:24px;height:24px;border-radius:50%;background:#2e8b45;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;">'+s.n+'</div>'+
+      '<div><div style="font-weight:700;font-size:12px;color:#1a5c2a;">'+s.t+'</div>'+
+      '<div style="font-size:11px;color:#4b5563;">'+s.d+'</div></div></div>';
+  }).join('');
+
+  var yEl=document.getElementById('toc-yield-chart'); if(!yEl)return;
+  var bars=[
+    {label:'ผักโขมจีน (แช่แข็ง)',   yld:45, color:'#dc2626'},
+    {label:'ผักโขมไทย (แช่แข็ง)',   yld:54, color:'#f59e0b'},
+    {label:'ผักโขมไทย (แช่เย็น)',    yld:89, color:'#16a34a'},
+  ];
+  yEl.innerHTML=bars.map(function(b){
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'+
+      '<div style="min-width:170px;font-size:12px;text-align:right;color:#4b5563;">'+b.label+'</div>'+
+      '<div style="flex:1;background:#e5e7eb;border-radius:4px;height:24px;overflow:hidden;">'+
+        '<div style="width:'+b.yld+'%;height:100%;background:'+b.color+';display:flex;align-items:center;padding-left:8px;">'+
+          '<span style="font-size:11px;font-weight:700;color:white;">'+b.yld+'%</span>'+
+        '</div></div></div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// RENDER SCENARIO
+// ══════════════════════════════════════════════
+function syncRatioCN(val){
+  var th=Math.min(100,Math.max(0,parseFloat(val)||0));
+  var cn=100-th;
+  var el=document.getElementById('sc-ratio-cn'); if(el) el.value=cn;
+  var s=document.getElementById('sc-ratio-sum'); if(s) s.textContent=th+cn;
+  renderScenario();
+}
+function syncRatioTH(val){
+  var cn=Math.min(100,Math.max(0,parseFloat(val)||0));
+  var th=100-cn;
+  var el=document.getElementById('sc-ratio-th'); if(el) el.value=th;
+  var s=document.getElementById('sc-ratio-sum'); if(s) s.textContent=cn+th;
+  renderScenario();
+}
+
+function renderScenario(){
+  var scEl=document.getElementById('scenario-body'); if(!scEl)return;
+  var loss=getNum('cp-loss')/100;
+  var netSales=calcNetSales();
+  var pkT=pkCosts.reduce(function(s,r){return s+r.val;},0);
+  var prT=prodCosts.reduce(function(s,r){return s+r.val;},0);
+  var scPrice = getNum('sc-price');
+  var ratioCN = Math.min(100,Math.max(0,getNum('sc-ratio-cn')));
+  var ratioTH = Math.min(100,Math.max(0,getNum('sc-ratio-th')));
+  var priceCN = getNum('sc-price-cn');
+
+  // sync sum display
+  var sumEl=document.getElementById('sc-ratio-sum'); if(sumEl) sumEl.textContent=ratioCN+ratioTH;
+  sumEl && (sumEl.style.color=(ratioCN+ratioTH===100)?'inherit':'#dc2626');
+
+  function scenRM(oYld, oPrice){
+    return ingredients.reduce(function(s,i){
+      var y=(i.id==='i1')?oYld:i.yld, p=(i.id==='i1')?oPrice:i.price;
+      return s+(i.grams/(y/100))/1000*p;
+    },0)*(1+loss);
+  }
+
+  function mixedRM(){
+    return ingredients.reduce(function(s,i){
+      if(i.id!=='i1') return s+(i.grams/(i.yld/100))/1000*i.price;
+      var cnC=(i.grams*(ratioCN/100)/(45/100))/1000*priceCN;
+      var thC=(i.grams*(ratioTH/100)/(89/100))/1000*scPrice;
+      return s+cnC+thC;
+    },0)*(1+loss);
+  }
+
+  var scenarios=[
+    {label:'ผักโขมจีนแช่แข็ง 100% (Yield 45%, '+priceCN+' บ/กก.)', rm:scenRM(45,priceCN), hi:false},
+    {label:'ผักโขมไทยแช่แข็ง 100% (Yield 54%, 47 บ/กก.)',           rm:scenRM(54,47),       hi:false},
+    {label:'ผักโขมไทยแช่เย็น 100% (Yield 89%, '+scPrice+' บ/กก.)', rm:scenRM(89,scPrice),  hi:false},
+    {label:'🔀 ผสม: จีน '+ratioCN+'% ('+priceCN+' บ) + ไทยแช่เย็น '+ratioTH+'% ('+scPrice+' บ)',
+     rm:mixedRM(), hi:true},
+  ];
+
+  var rows=scenarios.map(function(sc){
+    var tc=sc.rm+pkT+prT;
+    var gp=netSales>0?((netSales-tc)/netSales*100):0;
+    var col=gp>33?'#16a34a':gp>=30?'#f59e0b':'#dc2626';
+    var T=netSales-sc.rm;
+    var bg=sc.hi?'background:#eff6ff;':' ';
+    return '<tr style="'+bg+'">'+
+      '<td style="padding:7px 10px;font-size:12px;">'+(sc.hi?'<strong>':'')+sc.label+(sc.hi?'</strong>':'')+'</td>'+
+      '<td style="padding:7px 10px;font-size:12px;">'+sc.rm.toFixed(3)+'</td>'+
+      '<td style="padding:7px 10px;font-size:12px;">'+pkT.toFixed(3)+'</td>'+
+      '<td style="padding:7px 10px;font-size:12px;">'+prT.toFixed(3)+'</td>'+
+      '<td style="padding:7px 10px;font-size:12px;font-weight:700;">'+tc.toFixed(3)+'</td>'+
+      '<td style="padding:7px 10px;font-weight:800;color:'+col+';">'+gp.toFixed(1)+'%</td>'+
+      '<td style="padding:7px 10px;font-size:12px;">'+T.toFixed(3)+'</td>'+
+    '</tr>';
+  }).join('');
+
+  scEl.innerHTML='<div style="overflow-x:auto;"><table class="edit-table" style="min-width:680px;">'+
+    '<thead><tr><th>Scenario</th><th>RM/ถ้วย (บ)</th><th>PK/ถ้วย (บ)</th><th>Prod/ถ้วย (บ)</th><th>ต้นทุนรวม (บ)</th><th>GP%</th><th>Throughput T (บ)</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></div>'+
+    '<div style="margin-top:10px;font-size:11px;color:#9ca3af;">Net Sales = '+netSales.toFixed(3)+
+    ' บ/ถ้วย | PK = '+pkT.toFixed(3)+' | Prod = '+prT.toFixed(3)+
+    ' | Yield จีน 45%, Yield ไทยแช่เย็น 89%</div>';
+}
+
+// ══════════════════════════════════════════════
+// MASTER RECALC
+// ══════════════════════════════════════════════
+function recalcCost(){
+  var netSales = calcNetSales();
+  var loss     = getNum('cp-loss')/100;
+  var rmSub    = ingredients.reduce(function(s,i){return s+calcIngCost(i);},0);
+  var rmTotal  = rmSub*(1+loss);
+  var pkT      = pkCosts.reduce(function(s,r){return s+r.val;},0);
+  var prT      = prodCosts.reduce(function(s,r){return s+r.val;},0);
+  var tc       = rmTotal+pkT+prT;
+  var gp       = netSales>0?((netSales-tc)/netSales*100):0;
+  var T        = netSales-rmTotal;
+  var OE       = pkT+prT;
+  var NP       = T-OE;
+
+  function se(id,txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
+  se('c-netsales',   netSales.toFixed(2)+' บ');
+  se('c-totalcost',  tc.toFixed(2)+' บ');
+  se('c-gp-pct',     gp.toFixed(1)+'%');
+  se('c-throughput', T.toFixed(2)+' บ');
+  se('c-netprofit',  NP.toFixed(2)+' บ');
+  se('cp-netsales-val', netSales.toFixed(3)+' บ/ถ้วย');
+
+  var gpCard=document.getElementById('c-gp-card');
+  var gpSub=document.getElementById('c-gp-sub');
+  if(gpCard){
+    if(gp>33){ gpCard.style.borderLeftColor='#2e8b45'; if(gpSub) gpSub.textContent='✓ เป้าหมาย'; }
+    else if(gp>=30){ gpCard.style.borderLeftColor='#f59e0b'; if(gpSub) gpSub.textContent='O ใกล้เป้า'; }
+    else { gpCard.style.borderLeftColor='#dc2626'; if(gpSub) gpSub.textContent='✗ ต่ำกว่าเป้า'; }
+  }
+
+  var sumEl=document.getElementById('cost-summary-body');
+  if(sumEl){
+    function row(lbl,val,bold){
+      return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e5e7eb;'+(bold?'font-weight:700;':'')+'">'+
+        '<span>'+lbl+'</span><span>'+val.toFixed(3)+' บ</span></div>';
+    }
+    sumEl.innerHTML=row('RM (incl. loss)',rmTotal)+row('บรรจุภัณฑ์ (PK)',pkT)+row('ค่าผลิต',prT)+row('รวมต้นทุน',tc,true);
+  }
+
+  var kpiBox=document.getElementById('kpi-box');
+  if(kpiBox){
+    var bg,txtCol,icon;
+    if(gp>33){ bg='#d1fae5'; txtCol='#1a5c2a'; icon='✓'; }
+    else if(gp>=30){ bg='#fef3c7'; txtCol='#92400e'; icon='O'; }
+    else { bg='#fee2e2'; txtCol='#dc2626'; icon='✗'; }
+    kpiBox.style.background=bg; kpiBox.style.color=txtCol;
+    kpiBox.textContent=icon+' GP = '+gp.toFixed(1)+'%   |   Net Profit = '+NP.toFixed(2)+' บ/ถ้วย';
+  }
+
+  renderIngTable();
+  renderPkProd();
+  renderTOC(netSales, rmTotal, pkT, prT);
+  renderScenario();
+}
+
+function addIngredient(){
+  ingredients.push({id:'i'+Date.now(),component:'Component',name:'ส่วนผสมใหม่',price:0,grams:0,yld:99});
+  recalcCost();
+}
+
+// init cost tab
+var _origRecalcCost = recalcCost;
+recalcCost = function(){ _origRecalcCost(); autoSave(); };
+recalcCost();
+
+// ══════════════════════════════════════════════
+// PROCESS SUMMARY
+// ══════════════════════════════════════════════
+var processPhases = [
+  // capMax = กำลังการผลิตสูงสุด 100% | capUnit = หน่วย | capCupsHr = แปลงเป็น ถ้วย/ชม. (0=ไม่จำกัด)
+  { id:'ph1', phase:'Phase 1', name:'รับ & ตรวจวัตถุดิบ',         detail:'รับผักโขมสด ตรวจ COA อุณหภูมิรถ ≤10°C บันทึก FM-RM-01',         baseMin:30,  ccp:'QA Check', parallel:false, capMax:500,  capUnit:'กก./ชม.' },
+  { id:'ph2', phase:'Phase 1', name:'เก็บห้องเย็น (Cold Room)',    detail:'อุณหภูมิ 2–5°C ไม่เกิน 24 ชม. ก่อนผลิต',                          baseMin:0,   ccp:'—',        parallel:false, capMax:2000, capUnit:'กก./ชม.' },
+  { id:'ph3', phase:'Phase 2', name:'ตัดก้าน / เด็ดใบ',            detail:'ตัดก้าน 2.5 ซม. แยก Tray ก้าน-ใบ สุ่ม 10 ชิ้น/30 นาที',         baseMin:0,   ccp:'CP',       parallel:false, capMax:15,   capUnit:'กก./ชม.' },
+  { id:'ph4', phase:'Phase 2', name:'ล้าง 3 ขั้น (Wash Tank)',      detail:'น้ำสะอาด → Ozone 0.5 ppm → ล้างออก วัด Ozone ทุก 1 ชม.',          baseMin:0,   ccp:'CP',       parallel:false, capMax:60,   capUnit:'กก./ชม.' },
+  { id:'ph5', phase:'Phase 3', name:'ลวกก้าน CCP-1 (Blanch Stem)', detail:'100°C + เบกกิ้งโซดา 0.01% เวลา 4 นาที/Batch FM-BL-01',            baseMin:0,   ccp:'CCP-1',    parallel:false, capMax:30,   capUnit:'กก./ชม.' },
+  { id:'ph6', phase:'Phase 3', name:'ลวกใบ CCP-2 (Blanch Leaf)',    detail:'100°C + เบกกิ้งโซดา 0.01% เวลา 3 นาที/Batch FM-BL-02',            baseMin:0,   ccp:'CCP-2',    parallel:false, capMax:40,   capUnit:'กก./ชม.' },
+  { id:'ph7', phase:'Phase 3', name:'Ice Water Bath + Dewater',      detail:'น้ำเย็น ≤5°C ≥2 นาที บีบน้ำออก Moisture ≤75%',                   baseMin:0,   ccp:'CP',       parallel:false, capMax:50,   capUnit:'กก./ชม.' },
+  { id:'ph8', phase:'Phase 4', name:'เตรียมซอส (Sauce Prep)',       detail:'ชั่ง Formulation ตรวจ COA เจียวกระเทียม 120–140°C ปรับ Brix/pH',   baseMin:45,  ccp:'CP',       parallel:true,  capMax:20,   capUnit:'กก./ชม.' },
+  { id:'ph9', phase:'Phase 5', name:'คลุกผักกับซอส (Mixing)',       detail:'Mixer / Manual ชั่งส่วนตาม Formulation อัตราส่วนก่อนคลุก',         baseMin:0,   ccp:'CP',       parallel:false, capMax:120,  capUnit:'กก./ชม.' },
+  { id:'ph10',phase:'Phase 5', name:'Metal Detection CCP-3',         detail:'Fe ≤1.5mm / SUS ≥2.0mm / Non-Fe ≤2.0mm ตรวจทุก 1 ชม.',            baseMin:10,  ccp:'CCP-3',    parallel:false, capMax:800,  capUnit:'ถ้วย/ชม.' },
+  { id:'ph11',phase:'Phase 5', name:'ชั่ง 50g ± 2g + บรรจุ',       detail:'Check weight ทุก 30 นาที ปิดฝาบีก Seal ตรวจ',                      baseMin:0,   ccp:'CP',       parallel:false, capMax:240,  capUnit:'ถ้วย/ชม.' },
+  { id:'ph12',phase:'Phase 6', name:'QA ตรวจสำเร็จรูป (FG Insp.)', detail:'Sensory/Weight/Seal/Label/Micro AQL Level II n=32/1,000 กล่อง',    baseMin:30,  ccp:'QA',       parallel:false, capMax:600,  capUnit:'ถ้วย/ชม.' },
+  { id:'ph13',phase:'Phase 6', name:'ปิดฉลาก + วันหมดอายุ',        detail:'Shelf Life ≤3 วัน (2–8°C) Label ตรวจตาม 7-Eleven Spec',            baseMin:15,  ccp:'—',        parallel:false, capMax:400,  capUnit:'ถ้วย/ชม.' },
+  { id:'ph14',phase:'Phase 6', name:'Cold Storage + ส่ง DC',        detail:'FG Room 2–5°C ส่งภายใน 12 ชม. รถ ≤5°C Data Logger',               baseMin:30,  ccp:'CP',       parallel:false, capMax:5000, capUnit:'ถ้วย/ชม.' },
+];
+
+var phaseColors = {
+  'Phase 1':'#3b82f6','Phase 2':'#8b5cf6','Phase 3':'#ef4444',
+  'Phase 4':'#f59e0b','Phase 5':'#10b981','Phase 6':'#6366f1'
+};
+
+function getPN(id){ return parseFloat(document.getElementById(id)&&document.getElementById(id).value)||0; }
+
+function recalcProcess(){
+  var rawKg      = getPN('pp-raw');
+  var shiftHr    = getPN('pp-shift');
+  var lines      = getPN('pp-lines');
+  var packSpeed  = getPN('pp-packspeed');   // cups/hr/line
+  var batchKg    = getPN('pp-batchkg');
+  var cupWt      = getPN('pp-cupwt');       // g per cup
+  var yTrim      = getPN('py-trim')/100;
+  var yWash      = getPN('py-wash')/100;
+  var yBlanch    = getPN('py-blanch')/100;
+  var yPack      = getPN('py-pack')/100;
+
+  var overallYld = yTrim*yWash*yBlanch*yPack;
+  var spinachAfterYield = rawKg * overallYld;    // kg of cooked spinach available
+  var gPerCup    = 64;  // grams spinach per cup (from recipe)
+  var cupsFromSpinach = Math.floor(spinachAfterYield*1000 / gPerCup);
+
+  // Timing
+  var trimmedKg  = rawKg*yTrim;
+  var batches    = Math.ceil(trimmedKg / batchKg);
+  var blanchStemMin = batches * 4 + (batches-1)*2;   // 4 min blanch + 2 min reload between
+  var blanchLeafMin = batches * 3 + (batches-1)*2;
+  var iceBathMin    = batches * 4;
+  var dewaterMin    = batches * 3;
+  var trimMin    = Math.ceil(trimmedKg * 6);          // ~6 min/kg trimming
+  var washMin    = Math.ceil(trimmedKg * 2);          // ~2 min/kg washing
+  var mixMin     = Math.ceil(spinachAfterYield * 3);  // ~3 min/kg mixing
+  var packMin    = Math.floor(cupsFromSpinach / (packSpeed*lines/60));
+
+  var dynamicMins = {
+    ph3: trimMin, ph4: washMin,
+    ph5: blanchStemMin, ph6: blanchLeafMin,
+    ph7: iceBathMin+dewaterMin,
+    ph9: mixMin, ph11: packMin
+  };
+
+  // Build phases with computed minutes
+  var phases = processPhases.map(function(p){
+    var m = dynamicMins[p.id] !== undefined ? dynamicMins[p.id] : p.baseMin;
+    return Object.assign({},p,{min:m});
+  });
+
+  // Sequential total (parallel sauce excluded from critical path)
+  var seqMin = phases.filter(function(p){return !p.parallel;}).reduce(function(s,p){return s+p.min;},0);
+  var totalMin = seqMin; // sauce prep is parallel with blanching
+
+  // Capacity constraints
+  var packCapCups = packSpeed * lines * shiftHr;           // max by packing speed
+  var timeCapCups = Math.floor(((shiftHr*60 - seqMin + packMin) / 60) * packSpeed * lines); // remaining time after non-pack steps
+  var cupsBySpinach = cupsFromSpinach;
+  var cupsProduced  = Math.min(cupsBySpinach, packCapCups);
+  // also constrained by available time
+  if(seqMin > shiftHr*60){ cupsProduced = 0; }
+
+  var bottleneck = 'ปกติ';
+  if(cupsProduced === 0){ bottleneck = '⚠️ เวลาไม่พอ'; }
+  else if(cupsBySpinach < packCapCups){ bottleneck = '🌿 วัตถุดิบผักโขม'; }
+  else { bottleneck = '📦 กำลังบรรจุ'; }
+
+  // TOC: revenue per shift (use cost tab net sales if available, else 20 บ default)
+  var netsalesEl = document.getElementById('c-netsales');
+  var ns = netsalesEl ? parseFloat(netsalesEl.textContent)||20 : 20;
+  var tocT = cupsProduced * ns;
+
+  // Update KPI strip
+  function se(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+  se('pr-cups',          cupsProduced.toLocaleString());
+  se('pr-spinach-used',  spinachAfterYield.toFixed(1));
+  se('pr-net-time',      (totalMin/60).toFixed(1));
+  se('pr-bottleneck',    bottleneck);
+  se('pr-toc-t',         tocT.toLocaleString('th-TH',{maximumFractionDigits:0})+' บ');
+  se('py-overall',       (overallYld*100).toFixed(1));
+  se('py-g-per-cup',     gPerCup);
+
+  // Phase table
+  var tbody = document.getElementById('phase-tbody');
+  if(tbody){
+    var row = 0;
+    var ccpBg = {'CCP-1':'#fee2e2','CCP-2':'#fee2e2','CCP-3':'#fee2e2','QA':'#fef3c7','QA Check':'#fef3c7','CP':'#eff6ff','—':'#f9fafb'};
+    tbody.innerHTML = phases.map(function(p,i){
+      var bg = ccpBg[p.ccp]||'#f9fafb';
+      var pCol = phaseColors[p.phase]||'#666';
+      var hrs = p.min>=60 ? ' ('+( p.min/60).toFixed(1)+' ชม.)':'';
+      var par = p.parallel ? ' <span style="font-size:10px;background:#fef9c3;padding:1px 5px;border-radius:3px;">parallel</span>':'';
+      return '<tr style="background:'+(i%2===0?'white':'#fafafa')+'">'+
+        '<td style="padding:6px 8px;font-size:11px;color:'+pCol+';font-weight:700;">'+p.phase+'</td>'+
+        '<td style="padding:6px 10px;font-weight:600;font-size:12px;">'+p.name+par+'</td>'+
+        '<td style="padding:6px 10px;font-size:11px;color:#6b7280;">'+p.detail+'</td>'+
+        '<td style="padding:6px 10px;font-weight:700;font-size:12px;">'+p.min+' นาที'+hrs+'</td>'+
+        '<td style="padding:6px 8px;"><span style="background:'+bg+';padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;">'+p.ccp+'</span></td>'+
+        '<td style="padding:6px 8px;font-size:11px;color:#6b7280;">'+(p.parallel?'ทำพร้อมกัน':'ตามลำดับ')+'</td>'+
+      '</tr>';
+    }).join('');
+    se('phase-total-min', totalMin+' นาที ('+(totalMin/60).toFixed(1)+' ชม.)');
+    se('phase-total-note', 'กะทำการ '+shiftHr+' ชม. = '+(shiftHr*60)+' นาที | เหลือ '+(shiftHr*60-totalMin)+' นาที buffer');
+  }
+
+  // Gantt
+  renderProcessGantt(phases, shiftHr*60, packMin);
+  var nsEl=document.getElementById('c-netsales'), thEl=document.getElementById('c-throughput');
+  var nsVal=(nsEl?parseFloat(nsEl.textContent)||20:20);
+  var tVal =(thEl?parseFloat(thEl.textContent)||0:0);   // T = Net Sales − RM
+  var rmVal = nsVal - tVal;  // RM cost per cup (TVC)
+  renderTPCM(cupsProduced, shiftHr, gPerCup, overallYld, rawKg, nsVal, rmVal);
+
+  // Yield funnel
+  renderYieldFunnel(rawKg, yTrim, yWash, yBlanch, yPack, cupsProduced, gPerCup, cupWt);
+
+  // Summary
+  renderProcessSummary(rawKg, cupsProduced, spinachAfterYield, totalMin, shiftHr, packCapCups, cupsBySpinach, bottleneck);
+}
+
+// ── Draggable state ──────────────────────
+var dragSrcIdx = null;
+var tpcmDemandOverride = null; // null = auto from production calc
+
+function renderProcessGantt(phases, totalShiftMin, packMin){
+  var mainFlow   = phases.filter(function(p){return !p.parallel;});
+  var parallelF  = phases.filter(function(p){return  p.parallel;});
+
+  // ── Timeline bar ─────────────────────────
+  var barEl = document.getElementById('process-timeline-bar');
+  if(barEl){
+    var cursor2=0, items=[];
+    mainFlow.forEach(function(p){
+      items.push({name:p.name,min:p.min,col:phaseColors[p.phase]||'#94a3b8',start:cursor2});
+      cursor2+=p.min;
+    });
+    var total2 = cursor2||1;
+    var hrs2 = Math.ceil(total2/60);
+    var ticks='';
+    for(var t=0;t<=hrs2;t++) ticks+='<div style="position:absolute;left:'+(t*60/total2*100).toFixed(1)+'%;top:0;bottom:0;border-left:1px dashed #d1d5db;"><span style="position:absolute;bottom:2px;left:2px;font-size:9px;color:#9ca3af;">'+t+'h</span></div>';
+    var bars=items.map(function(it){
+      var x=(it.start/total2*100).toFixed(1), w=Math.max(0.4,(it.min/total2*100)).toFixed(1);
+      return '<div style="position:absolute;left:'+x+'%;width:'+w+'%;height:18px;top:4px;border-radius:3px;background:'+it.col+';opacity:.8;overflow:hidden;display:flex;align-items:center;padding-left:4px;" title="'+it.name+' ('+it.min+' min)"><span style="font-size:9px;color:white;white-space:nowrap;overflow:hidden;">'+it.min+'m</span></div>';
+    }).join('');
+    barEl.innerHTML='<div style="position:relative;height:26px;background:#f1f5f9;border-radius:6px;overflow:hidden;">'+ticks+bars+'</div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">'+
+        Object.entries(phaseColors).map(function(kv){return '<span style="display:flex;align-items:center;gap:4px;font-size:10px;"><span style="width:10px;height:10px;border-radius:2px;background:'+kv[1]+';display:inline-block;"></span>'+kv[0]+'</span>';}).join('')+
+      '</div>';
+  }
+
+  // ── Main flow nodes ───────────────────────
+  var el=document.getElementById('process-gantt'); if(!el) return;
+  el.innerHTML = mainFlow.map(function(p,i){
+    var globalIdx = processPhases.indexOf(p);
+    return buildFlowNode(p, globalIdx, i, mainFlow.length);
+  }).join('');
+
+  // ── Parallel col ──────────────────────────
+  var pcol=document.getElementById('process-parallel-nodes'); if(!pcol) return;
+  pcol.innerHTML = parallelF.map(function(p){
+    var globalIdx = processPhases.indexOf(p);
+    return buildFlowNode(p, globalIdx, 0, 1);
+  }).join('');
+}
+
+function buildFlowNode(p, globalIdx, seqIdx, seqTotal){
+  var col   = phaseColors[p.phase]||'#94a3b8';
+  var ccpBg = p.ccp.startsWith('CCP')?'#fee2e2':p.ccp==='QA'||p.ccp==='QA Check'?'#fef3c7':'#eff6ff';
+  var ccpTx = p.ccp.startsWith('CCP')?'#dc2626':p.ccp==='QA'||p.ccp==='QA Check'?'#92400e':'#1d4ed8';
+  var isEditing = (p._editing===true);
+  var nodeHtml;
+
+  if(isEditing){
+    nodeHtml = '<div id="fn-'+globalIdx+'" class="flow-node" style="border-left:4px solid '+col+';background:white;border-radius:8px;padding:12px;margin-bottom:2px;box-shadow:0 2px 8px rgba(0,0,0,.15);">'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'+
+        '<div><label style="font-size:10px;color:#6b7280;">Phase</label>'+
+          '<select id="fe-phase-'+globalIdx+'" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:3px 6px;font-size:12px;">'+
+            ['Phase 1','Phase 2','Phase 3','Phase 4','Phase 5','Phase 6'].map(function(ph){return '<option value="'+ph+'"'+(p.phase===ph?' selected':'')+'>'+ph+'</option>';}).join('')+
+          '</select></div>'+
+        '<div><label style="font-size:10px;color:#6b7280;">CCP / CP</label>'+
+          '<select id="fe-ccp-'+globalIdx+'" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:3px 6px;font-size:12px;">'+
+            ['—','CP','CCP-1','CCP-2','CCP-3','QA','QA Check'].map(function(c){return '<option value="'+c+'"'+(p.ccp===c?' selected':'')+'>'+c+'</option>';}).join('')+
+          '</select></div>'+
+      '</div>'+
+      '<div style="margin-bottom:8px;"><label style="font-size:10px;color:#6b7280;">ชื่อขั้นตอน</label>'+
+        '<input id="fe-name-'+globalIdx+'" value="'+esc(p.name)+'" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:4px 8px;font-size:12px;"></div>'+
+      '<div style="margin-bottom:8px;"><label style="font-size:10px;color:#6b7280;">รายละเอียด</label>'+
+        '<input id="fe-detail-'+globalIdx+'" value="'+esc(p.detail)+'" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:4px 8px;font-size:12px;"></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">'+
+        '<div><label style="font-size:10px;color:#6b7280;">เวลา (นาที)</label>'+
+          '<input type="number" id="fe-min-'+globalIdx+'" value="'+p.baseMin+'" min="0" step="1" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:4px 8px;font-size:12px;"></div>'+
+        '<div><label style="font-size:10px;color:#6b7280;">กำลังผลิต 100%</label>'+
+          '<input type="number" id="fe-cap-'+globalIdx+'" value="'+(p.capMax||0)+'" min="0" step="1" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:4px 8px;font-size:12px;"></div>'+
+        '<div><label style="font-size:10px;color:#6b7280;">หน่วย</label>'+
+          '<select id="fe-capunit-'+globalIdx+'" style="width:100%;border:1px solid #d1d5db;border-radius:4px;padding:4px 6px;font-size:12px;">'+
+            ['ถ้วย/ชม.','กก./ชม.','batch/ชม.','—'].map(function(u){return '<option value="'+u+'"'+((p.capUnit||'—')===u?' selected':'')+'>'+u+'</option>';}).join('')+
+          '</select></div>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;margin-bottom:8px;">'+
+        '<label style="font-size:11px;"><input type="checkbox" id="fe-par-'+globalIdx+'"'+(p.parallel?' checked':'')+' style="margin-right:4px;">⚡ ทำพร้อมกัน (Parallel)</label>'+
+      '</div>'+
+      '<div style="display:flex;gap:6px;">'+
+        '<button onclick="savePhaseNode('+globalIdx+')" style="flex:1;background:#16a34a;color:white;border:none;border-radius:5px;padding:5px;cursor:pointer;font-size:12px;">✓ บันทึก</button>'+
+        '<button onclick="cancelPhaseEdit('+globalIdx+')" style="background:#e5e7eb;border:none;border-radius:5px;padding:5px 10px;cursor:pointer;font-size:12px;">✗</button>'+
+      '</div>'+
+    '</div>';
+  } else {
+    var upBtn   = seqIdx>0          ? '<button onclick="movePhaseNode('+globalIdx+',-1)" title="ขึ้น"   style="'+btnSm+'">▲</button>' : '';
+    var downBtn = seqIdx<seqTotal-1 ? '<button onclick="movePhaseNode('+globalIdx+',1)"  title="ลง"    style="'+btnSm+'">▼</button>' : '';
+    nodeHtml = '<div id="fn-'+globalIdx+'" class="flow-node" draggable="true" '+
+        'ondragstart="dragSrcIdx='+globalIdx+'" '+
+        'ondragover="event.preventDefault()" '+
+        'ondrop="dropPhaseNode('+globalIdx+')" '+
+        'style="border-left:4px solid '+col+';background:white;border-radius:8px;padding:10px 12px;margin-bottom:2px;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:box-shadow .15s;">'+
+      '<div style="display:flex;align-items:flex-start;gap:6px;">'+
+        '<div style="flex:1;">'+
+          '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">'+
+            '<span style="font-size:10px;font-weight:700;color:'+col+';background:'+col+'18;padding:1px 6px;border-radius:10px;">'+p.phase+'</span>'+
+            '<span style="font-size:10px;background:'+ccpBg+';color:'+ccpTx+';padding:1px 6px;border-radius:10px;font-weight:700;">'+p.ccp+'</span>'+
+            (p.parallel?'<span style="font-size:10px;background:#fef9c3;color:#92400e;padding:1px 6px;border-radius:10px;">⚡ parallel</span>':'')+
+            '<span style="font-size:10px;color:#9ca3af;margin-left:auto;">⏱ '+p.min+' นาที</span>'+
+          '</div>'+
+          '<div style="font-size:12px;font-weight:700;color:#111827;margin-bottom:2px;">'+esc(p.name)+'</div>'+
+          '<div style="font-size:10px;color:#6b7280;line-height:1.4;">'+esc(p.detail)+'</div>'+
+          buildCapBar(p)+
+        '</div>'+
+        '<div style="display:flex;flex-direction:column;gap:3px;min-width:24px;">'+
+          '<button onclick="editPhaseNode('+globalIdx+')" title="แก้ไข" style="'+btnSm+'">✏️</button>'+
+          upBtn+downBtn+
+          '<button onclick="deletePhaseNode('+globalIdx+')" title="ลบ" style="'+btnSm+'background:#fee2e2;color:#dc2626;">🗑</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    (seqIdx<seqTotal-1 ? '<div style="text-align:center;color:'+col+';font-size:16px;margin:1px 0;line-height:1;">↓</div>' : '');
+  }
+  return nodeHtml;
+}
+
+var btnSm = 'background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:2px 5px;cursor:pointer;font-size:11px;';
+
+function editPhaseNode(idx){
+  processPhases[idx]._editing = true;
+  recalcProcess();
+}
+function cancelPhaseEdit(idx){
+  processPhases[idx]._editing = false;
+  recalcProcess();
+}
+function savePhaseNode(idx){
+  var p = processPhases[idx];
+  p.name     = document.getElementById('fe-name-'+idx).value;
+  p.detail   = document.getElementById('fe-detail-'+idx).value;
+  p.phase    = document.getElementById('fe-phase-'+idx).value;
+  p.ccp      = document.getElementById('fe-ccp-'+idx).value;
+  p.baseMin  = parseInt(document.getElementById('fe-min-'+idx).value)||0;
+  p.capMax   = parseFloat(document.getElementById('fe-cap-'+idx).value)||0;
+  p.capUnit  = document.getElementById('fe-capunit-'+idx).value;
+  p.parallel = document.getElementById('fe-par-'+idx).checked;
+  p._editing = false;
+  recalcProcess();
+}
+function deletePhaseNode(idx){
+  processPhases.splice(idx,1);
+  recalcProcess();
+}
+function movePhaseNode(idx, dir){
+  var arr = processPhases;
+  var target = idx+dir;
+  if(target<0||target>=arr.length) return;
+  var tmp=arr[idx]; arr[idx]=arr[target]; arr[target]=tmp;
+  recalcProcess();
+}
+function dropPhaseNode(targetIdx){
+  if(dragSrcIdx===null||dragSrcIdx===targetIdx) return;
+  var arr=processPhases;
+  var moved=arr.splice(dragSrcIdx,1)[0];
+  arr.splice(targetIdx,0,moved);
+  dragSrcIdx=null;
+  recalcProcess();
+}
+function addPhaseNode(){
+  processPhases.push({id:'ph'+Date.now(),phase:'Phase 5',name:'ขั้นตอนใหม่',detail:'รายละเอียด',baseMin:10,ccp:'CP',parallel:false,_editing:true});
+  recalcProcess();
+}
+
+
+// ── Capacity bar helper ──────────────────────────────────────────────────
+function toCupsPerHr(p, gPerCup, overallYld){
+  if(!p.capMax || p.capUnit === '—') return Infinity;
+  if(p.capUnit === 'ถ้วย/ชม.') return p.capMax;
+  // กก./ชม. → ถ้วย/ชม. using yield from this step onward (approx overall)
+  return (p.capMax * 1000 / gPerCup) * overallYld;
+}
+
+function buildCapBar(p){
+  if(!p._utilPct && p._utilPct !== 0) return '';
+  var util = p._utilPct;
+  var isConstraint = p._isConstraint;
+  var barCol = util >= 100 ? '#dc2626' : util >= 80 ? '#f59e0b' : '#16a34a';
+  var bgHighlight = isConstraint ? 'background:#fff1f2;border:1.5px solid #dc2626;border-radius:6px;padding:4px 6px;margin-top:6px;' : 'margin-top:6px;';
+  var capLabel = (p.capMax||0) + ' ' + (p.capUnit||'—');
+  return '<div style="'+bgHighlight+'">'+
+    (isConstraint?'<div style="font-size:10px;font-weight:700;color:#dc2626;margin-bottom:3px;">🔴 CONSTRAINT</div>':'')+
+    '<div style="display:flex;justify-content:space-between;font-size:10px;color:#6b7280;margin-bottom:3px;">'+
+      '<span>กำลังผลิต 100%: <strong>'+capLabel+'</strong></span>'+
+      '<span style="font-weight:700;color:'+barCol+';">'+Math.round(util)+'% utilization</span>'+
+    '</div>'+
+    '<div style="background:#e5e7eb;border-radius:3px;height:6px;overflow:hidden;">'+
+      '<div style="width:'+Math.min(util,100)+'%;height:100%;background:'+barCol+';border-radius:3px;transition:width .3s;"></div>'+
+    '</div>'+
+    '<div style="font-size:9px;color:#9ca3af;margin-top:2px;">Demand: '+Math.round(p._demandCupsHr||0)+' ถ้วย/ชม. | Max: '+(p._maxCupsHr===Infinity?'∞':Math.round(p._maxCupsHr||0))+' ถ้วย/ชม.</div>'+
+  '</div>';
+}
+
+// ── TPCM Calculation ─────────────────────────────────────────────────────
+var _lastTPCMArgs = null; // cache for rerenderTPCM
+function rerenderTPCM(){
+  if(_lastTPCMArgs) renderTPCM.apply(null, _lastTPCMArgs);
+}
+function renderTPCM(cupsProduced, shiftHr, gPerCup, overallYld, rawKg, netSalesPerCup, rmPerCup){
+  _lastTPCMArgs = [cupsProduced, shiftHr, gPerCup, overallYld, rawKg, netSalesPerCup, rmPerCup];
+  var autoDemand = shiftHr > 0 ? cupsProduced / shiftHr : 0;
+  var demandCupsHr = (tpcmDemandOverride !== null && tpcmDemandOverride > 0) ? tpcmDemandOverride : autoDemand;
+  // show auto label
+  var lblEl = document.getElementById('tpcm-demand-auto-lbl');
+  if(lblEl) lblEl.textContent = 'Auto = ' + Math.round(autoDemand) + ' ถ้วย/ชม. (จาก ' + Math.round(cupsProduced) + ' ถ้วย / ' + shiftHr + ' ชม.)';
+  // sync input if auto
+  var inp = document.getElementById('tpcm-demand-input');
+  if(inp && tpcmDemandOverride === null) inp.value = '';
+
+  // Assign utilization to each phase
+  processPhases.forEach(function(p){
+    var maxCupsHr = toCupsPerHr(p, gPerCup, overallYld);
+    var util = maxCupsHr === Infinity ? 0 : (demandCupsHr / maxCupsHr * 100);
+    p._maxCupsHr    = maxCupsHr;
+    p._demandCupsHr = demandCupsHr;
+    p._utilPct      = util;
+    p._isConstraint = false;
+  });
+
+  // Find constraint = phase with highest utilization (exclude Infinity)
+  var finite = processPhases.filter(function(p){ return p._maxCupsHr < Infinity; });
+  var constraintPhase = finite.reduce(function(best, p){
+    return (!best || p._utilPct > best._utilPct) ? p : best;
+  }, null);
+  if(constraintPhase) constraintPhase._isConstraint = true;
+
+  // TPCM = T (บ/ถ้วย) × constraint_cups_per_min
+  var T_per_cup = netSalesPerCup - rmPerCup;  // Throughput per cup
+  var constraintCupsPerMin = constraintPhase ? (constraintPhase._maxCupsHr / 60) : 0;
+  var tpcm = constraintPhase ? (T_per_cup * constraintCupsPerMin) : 0;
+
+  // 100% capacity at constraint = constraint cups/hr × shift hours
+  var maxCupsAtConstraint = constraintPhase ? (constraintPhase._maxCupsHr * shiftHr) : 0;
+  var maxT = maxCupsAtConstraint * T_per_cup;
+
+  // Update KPI boxes
+  function se(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+  se('tpcm-constraint',      constraintPhase ? constraintPhase.name : '—');
+  se('tpcm-constraint-util', constraintPhase ? ('Utilization: '+Math.round(constraintPhase._utilPct)+'% | Max: '+Math.round(constraintPhase._maxCupsHr)+' ถ้วย/ชม.') : '');
+  se('tpcm-value',           tpcm.toFixed(2)+' บ/นาที');
+  se('tpcm-max-cups',        Math.round(maxCupsAtConstraint).toLocaleString()+' ถ้วย');
+  se('tpcm-max-t',           maxT.toLocaleString('th-TH',{maximumFractionDigits:0})+' บ');
+
+  // Table
+  var tbody = document.getElementById('tpcm-tbody'); if(!tbody) return;
+  tbody.innerHTML = processPhases.map(function(p, i){
+    var util   = p._utilPct || 0;
+    var maxC   = p._maxCupsHr;
+    var isCon  = p._isConstraint;
+    var barCol = util>=100?'#dc2626':util>=80?'#f59e0b':'#16a34a';
+    var rowBg  = isCon ? '#fff1f2' : i%2===0?'white':'#fafafa';
+    var phCol  = phaseColors[p.phase]||'#94a3b8';
+    var capDisp= maxC===Infinity?'∞':Math.round(maxC);
+    var demDisp= Math.round(p._demandCupsHr||0);
+    var status = isCon ? '<span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;">🔴 Constraint</span>'
+               : util>=80 ? '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:600;">⚠️ ระวัง</span>'
+               : '<span style="background:#d1fae5;color:#065f46;padding:2px 7px;border-radius:10px;font-size:11px;">✓ ปกติ</span>';
+    return '<tr style="background:'+rowBg+'">'+
+      '<td style="padding:6px 8px;"><span style="color:'+phCol+';font-weight:700;font-size:11px;">'+p.phase+'</span></td>'+
+      '<td style="padding:6px 10px;font-size:12px;">'+(isCon?'<strong>':'')+esc(p.name)+(isCon?'</strong>':'')+'</td>'+
+      '<td style="padding:6px 8px;">'+
+        '<input type="number" value="'+(p.capMax||0)+'" step="1" min="0" '+
+        'onchange="processPhases['+i+'].capMax=parseFloat(this.value)||0;recalcProcess()" '+
+        'style="width:80px;border:1px solid #e5e7eb;border-radius:4px;padding:3px 6px;font-size:12px;"></td>'+
+      '<td style="padding:6px 8px;">'+
+        '<select onchange="processPhases['+i+'].capUnit=this.value;recalcProcess()" '+
+        'style="width:100%;border:1px solid #e5e7eb;border-radius:4px;padding:3px 4px;font-size:11px;">'+
+          ['ถ้วย/ชม.','กก./ชม.','batch/ชม.','—'].map(function(u){return '<option value="'+u+'"'+((p.capUnit||'—')===u?' selected':'')+'>'+u+'</option>';}).join('')+
+        '</select></td>'+
+      '<td style="padding:6px 6px;">'+
+        '<input type="number" value="'+demDisp+'" step="10" min="1" '+
+        'onchange="tpcmDemandOverride=parseFloat(this.value)||null;document.getElementById(\'tpcm-demand-input\').value=this.value;rerenderTPCM()" '+
+        'style="width:85px;border:1.5px solid #86efac;border-radius:4px;padding:3px 6px;font-size:12px;font-weight:700;background:#f0fdf4;text-align:right;">'+
+      '</td>'+
+      '<td style="padding:6px 10px;font-size:12px;font-weight:600;">'+capDisp+'</td>'+
+      '<td style="padding:6px 10px;">'+
+        '<div style="display:flex;align-items:center;gap:6px;">'+
+          '<div style="flex:1;background:#e5e7eb;border-radius:3px;height:10px;overflow:hidden;">'+
+            '<div style="width:'+Math.min(util,100).toFixed(1)+'%;height:100%;background:'+barCol+';border-radius:3px;"></div>'+
+          '</div>'+
+          '<span style="font-size:11px;font-weight:700;color:'+barCol+';min-width:36px;">'+Math.round(util)+'%</span>'+
+        '</div>'+
+      '</td>'+
+      '<td style="padding:6px 8px;">'+status+'</td>'+
+    '</tr>';
+  }).join('');
+
+  // TOC Insights
+  var insEl = document.getElementById('tpcm-insights'); if(!insEl) return;
+  var sortedByUtil = processPhases.slice().sort(function(a,b){ return (b._utilPct||0)-(a._utilPct||0); });
+  var top3 = sortedByUtil.filter(function(p){ return p._maxCupsHr < Infinity; }).slice(0,3);
+  insEl.innerHTML = '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:14px 16px;">'+
+    '<div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:10px;">💡 TOC Insights</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">'+
+      top3.map(function(p,rank){
+        var col = rank===0?'#dc2626':rank===1?'#f59e0b':'#16a34a';
+        var label = rank===0?'1st Constraint':'rank '+(rank+1);
+        var gain = rank===0&&constraintPhase? (T_per_cup*(p._maxCupsHr-demandCupsHr)/60).toFixed(2) : '—';
+        return '<div style="background:white;border-radius:6px;padding:10px 12px;border-left:3px solid '+col+';">'+
+          '<div style="font-size:10px;color:'+col+';font-weight:700;">'+label+' ('+Math.round(p._utilPct)+'%)</div>'+
+          '<div style="font-size:12px;font-weight:600;margin:3px 0;">'+esc(p.name)+'</div>'+
+          '<div style="font-size:10px;color:#6b7280;">Max: '+Math.round(p._maxCupsHr)+' ถ้วย/ชม.<br>ช่องว่าง: '+(p._maxCupsHr-demandCupsHr>0?'เหลือ '+(Math.round(p._maxCupsHr-demandCupsHr))+' ถ้วย/ชม.':'⚠️ เกิน capacity')+'</div>'+
+        '</div>';
+      }).join('')+
+      '<div style="background:white;border-radius:6px;padding:10px 12px;border-left:3px solid #7c3aed;">'+
+        '<div style="font-size:10px;color:#7c3aed;font-weight:700;">TPCM Formula</div>'+
+        '<div style="font-size:11px;margin:4px 0;color:#374151;line-height:1.5;">T/ถ้วย = '+(T_per_cup).toFixed(2)+' บ<br>Constraint: '+(constraintPhase?Math.round(constraintPhase._maxCupsHr):0)+' ถ้วย/ชม.<br>TPCM = '+tpcm.toFixed(2)+' บ/นาที</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function renderYieldFunnel(rawKg, yTrim, yWash, yBlanch, yPack, cups, gPerCup, cupWt){
+  var el=document.getElementById('yield-funnel'); if(!el) return;
+  var steps = [
+    {label:'📥 ผักโขมดิบที่รับมา',        kg:rawKg,                         yield:100,     note:'วัตถุดิบเริ่มต้น'},
+    {label:'✂️ หลังตัดก้าน/เด็ดใบ',       kg:rawKg*yTrim,                   yield:yTrim*100,'note':'Trimming'},
+    {label:'🚿 หลังล้าง 3 ขั้น',           kg:rawKg*yTrim*yWash,             yield:yWash*100,'note':'Washing'},
+    {label:'♨️ หลัง Blanching + บีบน้ำ', kg:rawKg*yTrim*yWash*yBlanch,     yield:yBlanch*100,'note':'Blanching yield'},
+    {label:'📦 หลังคลุกซอส + บรรจุ',      kg:rawKg*yTrim*yWash*yBlanch*yPack,yield:yPack*100,'note':'Mixing/Packing'},
+  ];
+  var maxKg = rawKg;
+  el.innerHTML = steps.map(function(s,i){
+    var wPct = (s.kg/maxKg*100).toFixed(1);
+    var col = i===0?'#3b82f6':i===steps.length-1?'#16a34a':'#2e8b45';
+    return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">'+
+      '<div style="min-width:230px;font-size:12px;color:#374151;font-weight:'+(i===steps.length-1?'700':'400')+'">'+s.label+'</div>'+
+      '<div style="flex:1;background:#e5e7eb;border-radius:4px;height:26px;position:relative;overflow:hidden;">'+
+        '<div style="width:'+wPct+'%;height:100%;background:'+col+';border-radius:4px;display:flex;align-items:center;padding-left:8px;">'+
+          '<span style="font-size:11px;font-weight:700;color:white;">'+s.kg.toFixed(1)+' กก.</span>'+
+        '</div>'+
+      '</div>'+
+      '<div style="min-width:70px;font-size:11px;color:#6b7280;text-align:right;">'+s.yield.toFixed(1)+'%</div>'+
+    '</div>';
+  }).join('')+
+  '<div style="margin-top:12px;padding:10px 14px;background:#d1fae5;border-radius:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">'+
+    '<span style="font-weight:700;font-size:13px;color:#065f46;">🎯 ถ้วยสำเร็จรูปที่ได้: <span style="font-size:18px;color:#1a5c2a;">'+cups.toLocaleString()+'</span> ถ้วย</span>'+
+    '<span style="font-size:12px;color:#065f46;">'+gPerCup+'g ผักโขมผัด/ถ้วย | บรรจุ '+cupWt+'g/ถ้วย</span>'+
+  '</div>';
+}
+
+function renderProcessSummary(rawKg, cups, spinachUsedKg, totalMin, shiftHr, packCap, spinachCap, bottleneck){
+  var el=document.getElementById('process-summary'); if(!el) return;
+  var waste = rawKg - spinachUsedKg;
+  function row(lbl,val,sub,hi){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #e5e7eb;'+(hi?'background:#d1fae5;font-weight:700;':'')+'">'+
+      '<div><div style="font-size:13px;">'+lbl+'</div>'+(sub?'<div style="font-size:11px;color:#9ca3af;">'+sub+'</div>':'')+'</div>'+
+      '<div style="font-size:14px;font-weight:700;color:#1a5c2a;">'+val+'</div></div>';
+  }
+  el.innerHTML=
+    row('ถ้วยสำเร็จรูปที่ผลิตได้',     cups.toLocaleString()+' ถ้วย', 'ต่อกะการผลิต ('+shiftHr+' ชม.)', true)+
+    row('กำลังการผลิตสูงสุด (Pack)',    packCap.toLocaleString()+' ถ้วย', 'จำกัดโดยความเร็วบรรจุ × ไลน์ × ชั่วโมง')+
+    row('กำลังผลิตจากผักโขม',          spinachCap.toLocaleString()+' ถ้วย', 'จำกัดโดยวัตถุดิบและ yield')+
+    row('เวลาผลิตรวม (Critical Path)', totalMin+' นาที ('+(totalMin/60).toFixed(1)+' ชม.)', 'ไม่รวม buffer')+
+    row('น้ำหนักผักโขมที่เสียไป',      waste.toFixed(1)+' กก.', 'ตัดแต่ง + สูญเสียระหว่างกระบวนการ')+
+    row('Bottleneck',                  bottleneck, 'ขั้นตอนที่จำกัด throughput ตาม TOC')+
+    '<div style="padding:10px 12px;font-size:11px;color:#6b7280;">* ทุกค่าเป็นการประมาณการ — ปรับ Yield และ Speed ด้านบนให้ตรงกับข้อมูลจริง</div>';
+}
+
+// init process tab
+var _origRecalcProcess = recalcProcess;
+recalcProcess = function(){ _origRecalcProcess(); autoSave(); };
+recalcProcess();
+
+</script>
+</body>
+</html>
